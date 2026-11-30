@@ -1,0 +1,38 @@
+# Unity YAML (Force Text serialization)
+*.unity    text eol=lf
+*.prefab   text eol=lf
+*.asset    text=auto eol=lf
+*.mat      text eol=lf
+*.anim     text eol=lf
+*.controller text eol=lf
+*.overrideController text eol=lf
+*.mixer    text eol=lf
+*.meta     text eol=lf
+*.cs       text diff=csharp
+*.asmdef   text eol=lf
+*.inputactions text eol=lf
+
+# Binary assets. No Git LFS on purpose: the free LFS bandwidth (1 GB/month on the
+# repo owner's account) would run out with four people pulling Asset Store packs.
+# Keep every file under GitHub's 100 MB limit.
+*.fbx  binary
+*.obj  binary
+*.blend binary
+*.psd  binary
+*.png  binary
+*.jpg  binary
+*.jpeg binary
+*.tga  binary
+*.exr  binary
+*.hdr  binary
+*.tif  binary
+*.psb  binary
+*.wav  binary
+*.mp3  binary
+*.ogg  binary
+*.aif  binary
+*.aiff binary
+*.mp4  binary
+*.mov  binary
+*.ttf  binary
+*.otf  binary
