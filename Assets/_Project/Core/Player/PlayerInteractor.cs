@@ -22,7 +22,11 @@ namespace KnownIssues.Core
     public sealed class PlayerInteractor : MonoBehaviour
     {
         [SerializeField, Min(0.5f)] float reach = 3f;
+        [SerializeField, Min(0.05f)] float aimRadius = 0.35f;
+        [SerializeField, Min(0.5f)] float nearbyRadius = 1.6f;
         [SerializeField] LayerMask layers = ~0;
+
+        readonly Collider[] nearbyBuffer = new Collider[16];
 
         PlayerMotor motor;
         IInteractable current;
@@ -50,10 +54,50 @@ namespace KnownIssues.Core
             Transform view = motor.Camera.transform;
             if (Physics.Raycast(view.position, view.forward, out RaycastHit hit, reach, layers, QueryTriggerInteraction.Ignore))
             {
-                return hit.collider.GetComponentInParent<IInteractable>();
+                IInteractable direct = hit.collider.GetComponentInParent<IInteractable>();
+                if (direct != null)
+                {
+                    return direct;
+                }
             }
 
-            return null;
+            if (Physics.SphereCast(view.position, aimRadius, view.forward, out RaycastHit sphereHit, reach, layers, QueryTriggerInteraction.Ignore))
+            {
+                IInteractable aimed = sphereHit.collider.GetComponentInParent<IInteractable>();
+                if (aimed != null)
+                {
+                    return aimed;
+                }
+            }
+
+            Vector3 chest = transform.position + Vector3.up * 0.9f;
+            int count = Physics.OverlapSphereNonAlloc(chest, nearbyRadius, nearbyBuffer, layers, QueryTriggerInteraction.Ignore);
+            IInteractable best = null;
+            float bestDistSqr = float.PositiveInfinity;
+            for (int i = 0; i < count; i++)
+            {
+                IInteractable candidate = nearbyBuffer[i].GetComponentInParent<IInteractable>();
+                if (candidate == null)
+                {
+                    continue;
+                }
+
+                Vector3 anchorPos = candidate.PromptAnchor != null ? candidate.PromptAnchor.position : nearbyBuffer[i].bounds.center;
+                Vector3 toTarget = anchorPos - view.position;
+                float distSqr = toTarget.sqrMagnitude;
+                if (distSqr > 0.001f && Vector3.Dot(view.forward, toTarget.normalized) < 0.2f)
+                {
+                    continue;
+                }
+
+                if (distSqr < bestDistSqr)
+                {
+                    bestDistSqr = distSqr;
+                    best = candidate;
+                }
+            }
+
+            return best;
         }
 
         void ChangeTarget(IInteractable target)

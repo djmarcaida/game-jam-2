@@ -119,6 +119,20 @@ namespace KnownIssues.Core
             }
         }
 
+        void OnTriggerStay(Collider other)
+        {
+            if (Current == this || !other.TryGetComponent(out PlayerMotor player))
+            {
+                return;
+            }
+
+            float localZ = transform.InverseTransformPoint(player.transform.position).z;
+            if (localZ >= 0f && localZ <= RoomLength)
+            {
+                Enter();
+            }
+        }
+
         void OnDestroy()
         {
             if (Current == this)

@@ -67,8 +67,13 @@ namespace KnownIssues.UI
             Vector3 screen = view.WorldToScreenPoint(world);
             if (screen.z <= 0f)
             {
-                box.gameObject.SetActive(false);
-                return;
+                // If a WrongInteractPrompt decoy is behind the camera, fall back to the real anchor so [E] stays visible.
+                screen = view.WorldToScreenPoint(target.PromptAnchor.position + Vector3.up * 0.4f);
+                if (screen.z <= 0f)
+                {
+                    box.gameObject.SetActive(false);
+                    return;
+                }
             }
 
             box.gameObject.SetActive(true);

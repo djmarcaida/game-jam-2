@@ -59,6 +59,7 @@ namespace KnownIssues.Core
         bool unlocked;
         bool closingPending;
         float closeTimer;
+        RoomController displayedRoom;
 
         public bool IsOpen { get; private set; }
         public bool IsConfirmDialogOpen => confirmDialogBackdrop != null && confirmDialogBackdrop.gameObject.activeSelf;
@@ -199,6 +200,13 @@ namespace KnownIssues.Core
 
             if (IsOpen)
             {
+                if (displayedRoom != RoomController.Current)
+                {
+                    HideExpandedDropdowns();
+                    HideConfirmDialogImmediate();
+                    Rebuild(RoomController.Current);
+                }
+
                 UpdateRowFocusHighlights();
             }
 
@@ -250,6 +258,7 @@ namespace KnownIssues.Core
 
         void Rebuild(RoomController room)
         {
+            displayedRoom = room;
             foreach (GameObject row in rows)
             {
                 Destroy(row);
