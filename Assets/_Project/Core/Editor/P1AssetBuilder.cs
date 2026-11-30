@@ -493,7 +493,8 @@ namespace KnownIssues.EditorTools
         {
             GameObject pedestal = Block(root, "PatchNotePedestal", position, new Vector3(0.7f, 1.1f, 0.7f), palette.Trim, false);
             pedestal.AddComponent<PatchNotePickup>();
-            Block(root, "PatchNoteCard", position + new Vector3(0f, 0.58f, 0f), new Vector3(0.5f, 0.04f, 0.36f), palette.Accent, false);
+            GameObject card = Block(pedestal.transform, "PatchNoteCard", new Vector3(0f, 0.527f, 0f), new Vector3(0.714f, 0.036f, 0.514f), palette.Accent, false);
+            card.name = "PatchNoteCard";
 
             if (withSpotLight)
             {

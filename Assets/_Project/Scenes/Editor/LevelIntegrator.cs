@@ -58,7 +58,8 @@ namespace KnownIssues.Integration.EditorTools
         {
             EditorSceneManager.NewScene(NewSceneSetup.EmptyScene, NewSceneMode.Single);
 
-            // 1. Rebuild P4 (Room 2 with JumpStep + firstSettingToast) and P2 (Bot.prefab + Room 3 with P4 audio/trails + toast)
+            // 1. Rebuild P1 (Room 1/5 base + Animator), P4 (Room 2), and P2 (Bot.prefab + Room 3)
+            P1AssetBuilder.ApplyAll();
             P4AssetBuilder.BuildAll();
             Room3Builder.BuildAll();
 

@@ -644,7 +644,7 @@ namespace KnownIssues.Feedback.EditorTools
                 // Patch note pedestal
                 GameObject pedestal = Block(root.transform, "PatchNotePedestal", new Vector3(-4.0f, 0.55f, 2.5f), new Vector3(0.7f, 1.1f, 0.7f), trimMat, false);
                 pedestal.AddComponent<PatchNotePickup>();
-                Block(root.transform, "PatchNoteCard", new Vector3(-4.0f, 1.13f, 2.5f), new Vector3(0.5f, 0.04f, 0.36f), accentMat, false);
+                Block(pedestal.transform, "PatchNoteCard", new Vector3(0f, 0.527f, 0f), new Vector3(0.714f, 0.036f, 0.514f), accentMat, false);
 
                 // KillVolume under pit
                 Transform kill = Child(root.transform, "PitKillVolume");

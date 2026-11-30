@@ -187,7 +187,7 @@ namespace KnownIssues.Bots.EditorTools
             GameObject pedestal = BuildUtil.Solid(root, "PatchNotePedestal", L.Pedestal, new Vector3(0.7f, 1.1f, 0.7f), m.Trim);
             pedestal.isStatic = false;
             pedestal.AddComponent<PatchNotePickup>();
-            BuildUtil.Decor(root, "PatchNoteCard", L.Pedestal + new Vector3(0f, 0.58f, 0f), new Vector3(0.5f, 0.04f, 0.36f), m.AccentPaint);
+            BuildUtil.Decor(pedestal.transform, "PatchNoteCard", new Vector3(0f, 0.527f, 0f), new Vector3(0.714f, 0.036f, 0.514f), m.AccentPaint);
         }
 
         static void BuildFieldDressing(Transform root, MaterialLibrary m)
