@@ -62,11 +62,16 @@ namespace KnownIssues.Bots.Tests
 
             SelectOption(room, "Language", "Filipino");
             SelectOption(room, "Difficulty", "Hard");
-            yield return WaitForCondition(() => door.IsOpen, 60f);
+            // The plate trips as soon as bot A's capsule touches it, slightly before it reaches its park point.
+            yield return WaitForCondition(() => door.IsOpen && AllBots().Any(b => b.IsParked), 60f);
 
             Assert.That(door.IsOpen, Is.True, "Filipino + Hard opens the exit door.");
             Assert.That(plate.IsPressed, Is.True);
             Assert.That(AllBots().Any(b => b.IsParked), Is.True, "A parked bot is what holds the plate.");
+
+            // The parked bot keeps holding the plate, so the door stays open long enough to walk through.
+            yield return WaitForCondition(() => !door.IsOpen, 10f);
+            Assert.That(door.IsOpen, Is.True, "The door stays open while the parked bot holds the plate.");
         }
 
         [UnityTest]

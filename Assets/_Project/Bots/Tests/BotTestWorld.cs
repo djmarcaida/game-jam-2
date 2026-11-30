@@ -47,6 +47,9 @@ namespace KnownIssues.Bots.Tests
 
         public void Bake()
         {
+            // Boxes were moved and scaled after CreatePrimitive. Push those transforms into the physics scene now,
+            // otherwise a line-of-sight cast before the first physics step still sees a 1 m cube at the origin.
+            Physics.SyncTransforms();
             surface.BuildNavMesh();
             baked = true;
             Assert.That(NavMesh.SamplePosition(new Vector3(0f, 0f, 0f), out _, 1f, NavMesh.AllAreas), Is.True,
