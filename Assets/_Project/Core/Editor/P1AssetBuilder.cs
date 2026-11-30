@@ -226,6 +226,7 @@ namespace KnownIssues.EditorTools
                     SettingBinding.Slider("Jump Height", jumpKnob, 0.15f, honest: true),
                 });
                 room.ConfigureReset(false, null);
+                room.ConfigureToast("Everything is working as intended.");
 
                 PrefabUtility.SaveAsPrefabAsset(root, Room1Path);
             }
@@ -362,6 +363,7 @@ namespace KnownIssues.EditorTools
                     SettingBinding.Slider("Gravity", decoyJumpKnob, 0.3f, honest: false),
                 });
                 room.ConfigureReset(true, resetDoorKnob);
+                room.ConfigureToast("Everything is working as intended.");
 
                 PrefabUtility.SaveAsPrefabAsset(root, Room5Path);
             }
