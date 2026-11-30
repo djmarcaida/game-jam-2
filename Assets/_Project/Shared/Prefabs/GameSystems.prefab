@@ -47,6 +47,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: KnownIssues.Core::KnownIssues.Core.SettingsMenu
   startUnlocked: 1
   panelSize: {x: 760, y: 560}
+  panelAnimatorController: {fileID: 9100000, guid: e7c5da170c564e14bb594d8e0460ee49, type: 2}
 --- !u!1 &8100231755053813519
 GameObject:
   m_ObjectHideFlags: 0
@@ -58,6 +59,7 @@ GameObject:
   - component: {fileID: 3505898787938377597}
   - component: {fileID: 6859881306777270122}
   - component: {fileID: 19069657764014402}
+  - component: {fileID: 6018761917075647861}
   m_Layer: 0
   m_Name: EventSystem
   m_TagString: Untagged
@@ -126,3 +128,15 @@ MonoBehaviour:
   m_PointerBehavior: 0
   m_CursorLockBehavior: 0
   m_ScrollDeltaPerTick: 6
+--- !u!114 &6018761917075647861
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 8100231755053813519}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: b901a0cf985031644878ec532feaa2f9, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: KnownIssues.Core::KnownIssues.Core.CoreUIInputConfigurator

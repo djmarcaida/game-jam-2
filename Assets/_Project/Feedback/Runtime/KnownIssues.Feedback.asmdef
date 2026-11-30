@@ -1,0 +1,16 @@
+{
+    "name": "KnownIssues.Feedback",
+    "rootNamespace": "KnownIssues.Feedback",
+    "references": [
+        "KnownIssues.Core"
+    ],
+    "includePlatforms": [],
+    "excludePlatforms": [],
+    "allowUnsafeCode": false,
+    "overrideReferences": false,
+    "precompiledReferences": [],
+    "autoReferenced": true,
+    "defineConstraints": [],
+    "versionDefines": [],
+    "noEngineReferences": false
+}

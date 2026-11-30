@@ -1,0 +1,23 @@
+{
+    "name": "KnownIssues.Feedback.Tests",
+    "rootNamespace": "KnownIssues.Feedback.Tests",
+    "references": [
+        "KnownIssues.Core",
+        "KnownIssues.Feedback",
+        "UnityEngine.TestRunner",
+        "UnityEditor.TestRunner"
+    ],
+    "includePlatforms": [],
+    "excludePlatforms": [],
+    "allowUnsafeCode": false,
+    "overrideReferences": true,
+    "precompiledReferences": [
+        "nunit.framework.dll"
+    ],
+    "autoReferenced": false,
+    "defineConstraints": [
+        "UNITY_INCLUDE_TESTS"
+    ],
+    "versionDefines": [],
+    "noEngineReferences": false
+}

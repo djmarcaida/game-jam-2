@@ -377,7 +377,10 @@ PrefabInstance:
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
-    m_AddedComponents: []
+    m_AddedComponents:
+    - targetCorrespondingSourceObject: {fileID: 7901970869321818519, guid: 9dc524f7a34b5ba4f9b1cf408ae06b07, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 0}
   m_SourcePrefab: {fileID: 100100000, guid: 9dc524f7a34b5ba4f9b1cf408ae06b07, type: 3}
 --- !u!4 &1020326948 stripped
 Transform:
@@ -503,7 +506,7 @@ Transform:
   m_GameObject: {fileID: 1422868451}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 0, y: 2.5, z: 17}
+  m_LocalPosition: {x: 0, y: 2.5, z: 17.449999}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
@@ -540,7 +543,7 @@ BoxCollider:
   m_ProvidesContacts: 0
   m_Enabled: 1
   serializedVersion: 3
-  m_Size: {x: 14, y: 5, z: 1.5}
+  m_Size: {x: 14, y: 5, z: 0.90000117}
   m_Center: {x: 0, y: 0, z: 0}
 --- !u!1 &1862645941
 GameObject:

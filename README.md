@@ -6,10 +6,10 @@ Game Jam 2 entry for the theme "Adversarial Interfaces". Unity 6000.6.0f1, Unive
 
 | Member | Role |
 | --- | --- |
-| _(name)_ | P1: Core, settings menu and integration |
-| _(name)_ | P2: Bots and Navigation |
-| _(name)_ | P3: HUD, fake screens and patch notes |
-| _(name)_ | P4: Audio, particles, slide deck and README |
+| Duncan Joseph Marcaida | P1: Core, settings menu and integration |
+| Elkan Ainer La Madrid | P2: Bots and Navigation |
+| Andrea Neli Bayos | P3: HUD, fake screens and patch notes |
+| Aaron James Gonzales | P4: Audio, particles, slide deck and README |
 
 ## Description
 
@@ -19,17 +19,19 @@ Working as Intended is a first-person puzzle game set inside a buggy piece of so
 
 | Input | Action |
 | --- | --- |
-| W A S D | Move |
+| W A S D | Move (works even while Settings is open) |
 | Mouse | Look |
 | Space | Jump |
-| E | Interact (read patch notes, press buttons) |
+| E | Interact (read patch notes, press buttons, use exit terminal) |
 | Esc or Tab | Open or close Settings (the game keeps running) |
-| Mouse, or arrow keys and Enter | Use menus |
+| Mouse, or Arrow keys and Enter | Navigate and change Settings / menus (E, Enter, or Esc closes patch notes) |
 
-A gamepad also works: left stick to move, right stick to look, South button to jump, West button to interact, Start for Settings.
+A gamepad also works: left stick to move, right stick to look, South button to jump, West button to interact, Start for Settings, and D-pad + South button for menus.
 
 ## Running the project
 
-Open the repository folder in Unity Hub with Unity 6000.6.0f1. The level is `Assets/_Project/Scenes/Main.unity`. The packaged Windows build goes in `Build/`.
+Open the repository folder in Unity Hub with Unity 6000.6.0f1. Open `Assets/_Project/UI/Scenes/MainMenu.unity` (or `Assets/_Project/Scenes/Main.unity` to start directly in Room 1) and press **Play**.
 
-The team plan, room designs and work split are in [docs/PLAN.md](docs/PLAN.md).
+Both scenes are already registered in Build Settings (`MainMenu` at index `0`, `Main` at index `1`). To create a standalone Windows build, use **File > Build Profiles / Build Settings > Build** and output into `Build/`. To run the automated test suite (96 PlayMode tests across `Core`, `Bots`, `UI`, `Feedback`, and `Integration`), open **Window > General > Test Runner > PlayMode > Run All**.
+
+The team plan and room designs are in [docs/PLAN.md](docs/PLAN.md), with technical notes in [docs/notes/](docs/notes/).
