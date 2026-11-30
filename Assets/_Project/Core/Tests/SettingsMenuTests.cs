@@ -2,6 +2,7 @@ using System;
 using System.Collections;
 using System.Collections.Generic;
 using NUnit.Framework;
+using TMPro;
 using UnityEngine;
 using UnityEngine.EventSystems;
 using UnityEngine.TestTools;
@@ -187,6 +188,97 @@ namespace KnownIssues.Core.Tests
 
             Assert.That(menu.IsOpen, Is.False);
             PauseService.SetPaused(false);
+        }
+
+        [UnityTest]
+        public IEnumerator Dropdown_SizesItemsForReadabilityAndCollapsesOnMenuClose()
+        {
+            EnsureEventSystem();
+            RecordingKnob difficultyKnob = CreateKnob("DifficultyKnob");
+            RecordingKnob languageKnob = CreateKnob("LanguageKnob");
+
+            RoomController room = CreateRoom(
+                "Room_DropdownTest",
+                ConventionBreak.None,
+                new[]
+                {
+                    SettingBinding.Dropdown("Difficulty", difficultyKnob, new[] { "Easy", "Normal", "Hard" }, new[] { 1f, 0.5f, 0f }, 1),
+                    SettingBinding.Dropdown("Language", languageKnob, new[] { "English (US)", "English (UK)", "Filipino" }, new[] { 0f, 0.5f, 1f }, 0),
+                },
+                showReset: false,
+                resetKnob: null);
+
+            SettingsMenu menu = CreateMenu(startUnlocked: true);
+            yield return null;
+
+            room.Enter();
+            menu.Open();
+            yield return null;
+
+            TMP_Dropdown[] dropdowns = menu.GetComponentsInChildren<TMP_Dropdown>();
+            Assert.That(dropdowns.Length, Is.EqualTo(2));
+
+            RectTransform itemRect = dropdowns[1].template.Find("Viewport/Content/Item") as RectTransform;
+            Assert.That(itemRect, Is.Not.Null);
+            Assert.That(itemRect.sizeDelta.y, Is.GreaterThanOrEqualTo(30f));
+
+            dropdowns[1].Show();
+            yield return null;
+            Assert.That(dropdowns[1].IsExpanded, Is.True);
+
+            menu.Close();
+            yield return null;
+            Assert.That(dropdowns[1].IsExpanded, Is.False);
+        }
+
+        [UnityTest]
+        public IEnumerator EnteringRoomWithoutPlayerKnobs_ResetsPlayerMotorDefaults()
+        {
+            var playerGo = new GameObject("TestPlayer");
+            playerGo.SetActive(false);
+            spawned.Add(playerGo);
+
+            var camGo = new GameObject("TestCamera");
+            camGo.transform.SetParent(playerGo.transform, false);
+            Camera cam = camGo.AddComponent<Camera>();
+            cam.fieldOfView = 70f;
+
+            var motor = playerGo.AddComponent<PlayerMotor>();
+            motor.ConfigureCamera(cam);
+            playerGo.SetActive(true);
+            yield return null;
+
+            float defaultJump = motor.JumpHeight;
+            float defaultFov = motor.FieldOfView;
+
+            var jumpGo = new GameObject("Room1JumpKnob");
+            spawned.Add(jumpGo);
+            PlayerJumpKnob jumpKnob = jumpGo.AddComponent<PlayerJumpKnob>();
+
+            RoomController roomWithPlayerKnob = CreateRoom(
+                "Room_WithJump",
+                ConventionBreak.None,
+                new[] { SettingBinding.Slider("Jump Height", jumpKnob, 1f) },
+                showReset: false,
+                resetKnob: null);
+
+            RecordingKnob botKnob = CreateKnob("BotKnob");
+            RoomController roomWithoutPlayerKnobs = CreateRoom(
+                "Room_BotsOnly",
+                ConventionBreak.None,
+                new[] { SettingBinding.Slider("Difficulty", botKnob, 0.5f) },
+                showReset: false,
+                resetKnob: null);
+
+            yield return null;
+
+            roomWithPlayerKnob.Enter();
+            motor.FieldOfView = 95f;
+            Assert.That(motor.JumpHeight, Is.EqualTo(2.4f).Within(1e-4f));
+
+            roomWithoutPlayerKnobs.Enter();
+            Assert.That(motor.JumpHeight, Is.EqualTo(defaultJump).Within(1e-4f));
+            Assert.That(motor.FieldOfView, Is.EqualTo(defaultFov).Within(1e-4f));
         }
 
         void EnsureEventSystem()
