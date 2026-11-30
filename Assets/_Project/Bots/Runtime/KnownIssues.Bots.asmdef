@@ -1,0 +1,17 @@
+{
+    "name": "KnownIssues.Bots",
+    "rootNamespace": "KnownIssues.Bots",
+    "references": [
+        "KnownIssues.Core",
+        "Unity.AI.Navigation"
+    ],
+    "includePlatforms": [],
+    "excludePlatforms": [],
+    "allowUnsafeCode": false,
+    "overrideReferences": false,
+    "precompiledReferences": [],
+    "autoReferenced": true,
+    "defineConstraints": [],
+    "versionDefines": [],
+    "noEngineReferences": false
+}
