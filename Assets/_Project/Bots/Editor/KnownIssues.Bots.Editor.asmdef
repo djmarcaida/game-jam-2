@@ -1,0 +1,23 @@
+{
+    "name": "KnownIssues.Bots.Editor",
+    "rootNamespace": "KnownIssues.Bots.EditorTools",
+    "references": [
+        "KnownIssues.Bots",
+        "KnownIssues.Core",
+        "Unity.AI.Navigation",
+        "Unity.AI.Navigation.Editor",
+        "Unity.TextMeshPro",
+        "UnityEngine.UI"
+    ],
+    "includePlatforms": [
+        "Editor"
+    ],
+    "excludePlatforms": [],
+    "allowUnsafeCode": false,
+    "overrideReferences": false,
+    "precompiledReferences": [],
+    "autoReferenced": true,
+    "defineConstraints": [],
+    "versionDefines": [],
+    "noEngineReferences": false
+}
