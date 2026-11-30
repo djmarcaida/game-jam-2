@@ -30,6 +30,8 @@ A gamepad also works: left stick to move, right stick to look, South button to j
 
 ## Running the project
 
-Open the repository folder in Unity Hub with Unity 6000.6.0f1. The main menu is `Assets/_Project/UI/Scenes/MainMenu.unity` and the level is `Assets/_Project/Scenes/Main.unity`. The packaged Windows build goes in `Build/`.
+Open the repository folder in Unity Hub with Unity 6000.6.0f1. Open `Assets/_Project/UI/Scenes/MainMenu.unity` (or `Assets/_Project/Scenes/Main.unity` to start directly in Room 1) and press **Play**.
 
-The team plan, room designs and work split are in [docs/PLAN.md](docs/PLAN.md).
+Both scenes are already registered in Build Settings (`MainMenu` at index `0`, `Main` at index `1`). To create a standalone Windows build, use **File > Build Profiles / Build Settings > Build** and output into `Build/`. To run the automated test suite (96 PlayMode tests across `Core`, `Bots`, `UI`, `Feedback`, and `Integration`), open **Window > General > Test Runner > PlayMode > Run All**.
+
+The team plan and room designs are in [docs/PLAN.md](docs/PLAN.md), with technical notes in [docs/notes/](docs/notes/).
