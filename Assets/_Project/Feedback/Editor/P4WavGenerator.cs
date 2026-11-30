@@ -91,6 +91,30 @@ namespace KnownIssues.Feedback.EditorTools
 
             WriteClip("Loop_Exit_Beacon.wav", 1.0f, t =>
                 (0.55f + 0.45f * Sin(t, 2f)) * (0.4f * Sin(t, 440f) + 0.25f * Sin(t, 880f)));
+
+            // Seamless 8.0s retro synth music loop (integer cycles per 2s chord bar)
+            WriteClip("Loop_Background_Music.wav", 8.0f, t =>
+            {
+                int bar = Mathf.Clamp((int)(t / 2f), 0, 3);
+                float root = bar switch
+                {
+                    0 => 130.81f, // C3
+                    1 => 110.00f, // A2
+                    2 => 87.31f,  // F2
+                    _ => 98.00f   // G2
+                };
+                float barTime = t % 2f;
+                float padEnv = Mathf.Sin(Mathf.Clamp01(barTime / 2f) * Mathf.PI);
+                float pad = 0.22f * padEnv * (Sin(t, root) + 0.6f * Sin(t, root * 1.5f) + 0.4f * Sin(t, root * 2f));
+
+                float step = t % 0.5f;
+                float arpEnv = Mathf.Exp(-step * 7f) * Mathf.Clamp01(step * 40f);
+                int noteIdx = ((int)(t / 0.5f)) % 4;
+                float arpMult = noteIdx switch { 0 => 2f, 1 => 2.5f, 2 => 3f, _ => 4f };
+                float arp = 0.14f * arpEnv * Sin(t, root * arpMult);
+
+                return pad + arp;
+            });
         }
 
         static void WriteClip(string fileName, float durationSeconds, Func<float, float> sampleFn)

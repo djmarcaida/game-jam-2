@@ -524,6 +524,7 @@ namespace KnownIssues.Feedback.EditorTools
 
         static GameObject EnsureFeedbackSystemsPrefab(AudioMixer mixer, ParticleSystem defaultSparks)
         {
+            AudioMixerGroup musicGroup = mixer.FindMatchingGroups("Music")[0];
             AudioMixerGroup worldGroup = mixer.FindMatchingGroups("World")[0];
             AudioMixerGroup sfxGroup = mixer.FindMatchingGroups("SFX")[0];
             AudioMixerGroup uiGroup = mixer.FindMatchingGroups("UI")[0];
@@ -569,6 +570,16 @@ namespace KnownIssues.Feedback.EditorTools
                 ambient.playOnAwake = true;
                 ambient.spatialBlend = 0f;
                 ambient.volume = 0.16f;
+
+                var musicGo = new GameObject("BackgroundMusic");
+                musicGo.transform.SetParent(root.transform, false);
+                AudioSource music = musicGo.AddComponent<AudioSource>();
+                music.outputAudioMixerGroup = musicGroup;
+                music.clip = LoadClip("Loop_Background_Music.wav");
+                music.loop = true;
+                music.playOnAwake = true;
+                music.spatialBlend = 0f;
+                music.volume = 0.14f;
 
                 return root;
             });
