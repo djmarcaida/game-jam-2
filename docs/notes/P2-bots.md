@@ -2,6 +2,8 @@
 
 Package P2 adds the security bots and the Room 3 puzzle, "v1.2 Security Update". The bots are both the threat and the puzzle tool. The Settings menu lies about what controls them, but the bots never lie: their speed, footsteps, route and sight are always real. Navigation is essential to the room: the only way to open the exit door is to make a bot walk a specific NavMesh route into an alcove the player cannot enter, and to slow every bot down enough to get past the ones guarding the door.
 
+For how to play, playtest, tune and hand off the room, see [P2-room3-guide.md](P2-room3-guide.md).
+
 Code lives in `Assets/_Project/Bots` (assembly `KnownIssues.Bots`). The room is `Assets/_Project/Rooms/Room_v1_2`. You can try it in `Scenes/Sandbox/Sandbox_P2_Bots.unity`.
 
 ## The bot state machine
