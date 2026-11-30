@@ -92,6 +92,9 @@ namespace KnownIssues.UI.EditorTools
                 so.FindProperty("screenController").objectReferenceValue = screen;
                 so.FindProperty("toastController").objectReferenceValue = toast;
                 so.FindProperty("cardController").objectReferenceValue = card;
+                // P4's glitch particles, shown in front of the camera while a fake screen is up.
+                so.FindProperty("glitchEdgePrefab").objectReferenceValue =
+                    AssetDatabase.LoadAssetAtPath<GameObject>("Assets/_Project/Feedback/Prefabs/FX_FakeScreenGlitch.prefab");
                 so.ApplyModifiedPropertiesWithoutUndo();
                 PrefabUtility.SaveAsPrefabAsset(go, GameUIPrefabPath);
             }

@@ -47,9 +47,7 @@ MonoBehaviour:
   screenController: {fileID: 9100000, guid: 75ffb73086e3b2b4295245e91ddee3c1, type: 2}
   toastController: {fileID: 9100000, guid: fc9820e49cc535b4ca57e5015c55981b, type: 2}
   cardController: {fileID: 9100000, guid: 3a01d85ef0cf14c4fb834a82bb23e6d2, type: 2}
-  chimeClip: {fileID: 0}
-  uiMixerGroup: {fileID: 0}
-  glitchEdgePrefab: {fileID: 0}
+  glitchEdgePrefab: {fileID: 4463470785636973986, guid: 14d45b7bced41d44c82b2ba46a5826f6, type: 3}
   fakePauseSeconds: 5
   fakeGameOverSeconds: 5
   fakeLoadingSeconds: 7

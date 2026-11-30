@@ -59,6 +59,7 @@ namespace KnownIssues.UI
             GameEvents.PlayerRespawned += OnRespawned;
             GameEvents.PlayerDamaged += OnDamaged;
             GameEvents.SettingsUnlocked += OnSettingsUnlocked;
+            GameEvents.ToastRequested += Toasts.Show;
         }
 
         void OnDisable()
@@ -67,12 +68,14 @@ namespace KnownIssues.UI
             GameEvents.PlayerRespawned -= OnRespawned;
             GameEvents.PlayerDamaged -= OnDamaged;
             GameEvents.SettingsUnlocked -= OnSettingsUnlocked;
+            GameEvents.ToastRequested -= Toasts.Show;
         }
 
+        // "Everything is working as intended." is each room's own line now: RoomController raises it through
+        // GameEvents.ToastRequested on the first setting change.
         void OnRoomEntered(RoomController room)
         {
             Toasts.Show($"Update installed: {room.Version} {room.RoomName}");
-            Toasts.Show("Everything is working as intended.");
         }
 
         void OnRespawned() => Toasts.Show("Recovered from an unexpected success.");

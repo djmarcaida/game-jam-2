@@ -1,6 +1,5 @@
 using KnownIssues.Core;
 using UnityEngine;
-using UnityEngine.Audio;
 
 namespace KnownIssues.UI
 {
@@ -22,11 +21,8 @@ namespace KnownIssues.UI
         [SerializeField] RuntimeAnimatorController toastController;
         [SerializeField] RuntimeAnimatorController cardController;
 
-        [Header("Audio (P4 can replace these)")]
-        [Tooltip("Plays when a REAL system screen opens. Empty uses a generated chime.")]
-        [SerializeField] AudioClip chimeClip;
-        [Tooltip("Mixer group for the chime. Should not be muffled by the Paused snapshot.")]
-        [SerializeField] AudioMixerGroup uiMixerGroup;
+        // No chime here: P4's PauseAudioController plays it on every REAL pause (RealPauseChanged),
+        // so real screens chime simply by pausing through PauseService, and fake screens never do.
 
         [Header("Fake screens")]
         [Tooltip("Optional glitch particle prefab from P4. Spawned in front of the camera while a fake screen is up.")]
@@ -39,7 +35,6 @@ namespace KnownIssues.UI
         [Header("Scenes")]
         [SerializeField] string mainMenuScene = "MainMenu";
 
-        AudioSource uiAudio;
         bool settingsMenuOpen;
 
         public static GameUI Instance { get; private set; }
@@ -57,12 +52,6 @@ namespace KnownIssues.UI
             FakeScreenType.Loading => fakeLoadingSeconds,
             _ => fakeVictorySeconds
         };
-
-        /// <summary>The chime that marks a real system screen. Fake screens never call this.</summary>
-        public void PlayRealChime()
-        {
-            uiAudio.PlayOneShot(chimeClip != null ? chimeClip : ProceduralClips.Chime);
-        }
 
         /// <summary>Frees the mouse for a real system screen.</summary>
         public static void ReleaseCursor()
@@ -92,11 +81,6 @@ namespace KnownIssues.UI
             }
 
             Instance = this;
-            uiAudio = gameObject.AddComponent<AudioSource>();
-            uiAudio.playOnAwake = false;
-            uiAudio.spatialBlend = 0f;
-            uiAudio.ignoreListenerPause = true;
-            uiAudio.outputAudioMixerGroup = uiMixerGroup;
 
             Canvas hud = Retro.Canvas("HUD", transform, HudOrder, false);
             hud.gameObject.AddComponent<HudView>().Build(this);

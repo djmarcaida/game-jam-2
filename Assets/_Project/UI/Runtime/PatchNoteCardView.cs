@@ -83,7 +83,6 @@ namespace KnownIssues.UI
 
             openedFrame = Time.frameCount;
             PauseService.SetPaused(true);
-            owner.PlayRealChime();
             GameUI.ReleaseCursor();
             panel.Show();
             EventSystem.current?.SetSelectedGameObject(okButton.gameObject);
