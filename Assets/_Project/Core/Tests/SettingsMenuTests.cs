@@ -1,0 +1,237 @@
+using System;
+using System.Collections;
+using System.Collections.Generic;
+using NUnit.Framework;
+using UnityEngine;
+using UnityEngine.EventSystems;
+using UnityEngine.TestTools;
+using UnityEngine.UI;
+
+namespace KnownIssues.Core.Tests
+{
+    public sealed class SettingsMenuTests
+    {
+        readonly List<GameObject> spawned = new List<GameObject>();
+
+        [TearDown]
+        public void TearDown()
+        {
+            PauseService.SetPaused(false);
+            for (int i = spawned.Count - 1; i >= 0; i--)
+            {
+                if (spawned[i] != null)
+                {
+                    UnityEngine.Object.DestroyImmediate(spawned[i]);
+                }
+            }
+
+            spawned.Clear();
+        }
+
+        [UnityTest]
+        public IEnumerator InvertedToggles_DisplaysOppositeStateWithoutCorruptingKnobValue()
+        {
+            EnsureEventSystem();
+            RecordingKnob toggleKnob = CreateKnob("ToggleKnob");
+            RoomController room = CreateRoom(
+                "Room_InvertedToggle",
+                ConventionBreak.InvertedToggles,
+                new[] { SettingBinding.Toggle("Door Lock", toggleKnob, false) },
+                showReset: false,
+                resetKnob: null);
+
+            SettingsMenu menu = CreateMenu(startUnlocked: true);
+            yield return null;
+
+            room.Enter();
+            menu.Open();
+            yield return null;
+
+            Toggle uiToggle = menu.GetComponentInChildren<Toggle>();
+            Assert.That(uiToggle, Is.Not.Null);
+            // Actual raw default is 0 (false), so InvertedToggles displays ON (true).
+            Assert.That(uiToggle.isOn, Is.True);
+            Assert.That(room.GetSettingValue(0), Is.EqualTo(0f));
+
+            // User clicks toggle off in UI -> actual value becomes 1 (true) while UI shows OFF.
+            uiToggle.isOn = false;
+            yield return null;
+
+            Assert.That(room.GetSettingValue(0), Is.EqualTo(1f));
+            Assert.That(toggleKnob.Value, Is.EqualTo(1f));
+        }
+
+        [UnityTest]
+        public IEnumerator InvertedMenuNavigation_SwapsUpAndDownExplicitNavigation()
+        {
+            EnsureEventSystem();
+            RecordingKnob k0 = CreateKnob("Knob0");
+            RecordingKnob k1 = CreateKnob("Knob1");
+            RecordingKnob k2 = CreateKnob("Knob2");
+
+            RoomController room = CreateRoom(
+                "Room_InvertedNav",
+                ConventionBreak.InvertedMenuNavigation,
+                new[]
+                {
+                    SettingBinding.Slider("First", k0, 0.2f),
+                    SettingBinding.Slider("Second", k1, 0.5f),
+                    SettingBinding.Slider("Third", k2, 0.8f),
+                },
+                showReset: false,
+                resetKnob: null);
+
+            SettingsMenu menu = CreateMenu(startUnlocked: true);
+            yield return null;
+
+            room.Enter();
+            menu.Open();
+            yield return null;
+
+            Slider[] sliders = menu.GetComponentsInChildren<Slider>();
+            Assert.That(sliders.Length, Is.EqualTo(3));
+
+            // In inverted navigation, Up on row 0 goes down to row 1, and Down on row 0 wraps up to row 2.
+            Assert.That(sliders[0].navigation.mode, Is.EqualTo(Navigation.Mode.Explicit));
+            Assert.That(sliders[0].FindSelectableOnUp(), Is.SameAs(sliders[1]));
+            Assert.That(sliders[0].FindSelectableOnDown(), Is.SameAs(sliders[2]));
+            Assert.That(sliders[1].FindSelectableOnUp(), Is.SameAs(sliders[2]));
+            Assert.That(sliders[1].FindSelectableOnDown(), Is.SameAs(sliders[0]));
+        }
+
+        [UnityTest]
+        public IEnumerator Room5ResetToDefault_ConfirmDialogOpensDoorAndRaisesSettingApplied()
+        {
+            EnsureEventSystem();
+            RecordingKnob decoyKnob = CreateKnob("DecoyKnob");
+            RecordingKnob doorKnob = CreateKnob("DoorKnob");
+
+            RoomController room = CreateRoom(
+                "Room_v2_Test",
+                ConventionBreak.InvertedToggles | ConventionBreak.InvertedMenuNavigation,
+                new[] { SettingBinding.Slider("Decoy", decoyKnob, 0.3f) },
+                showReset: true,
+                resetKnob: doorKnob);
+
+            SettingsMenu menu = CreateMenu(startUnlocked: true);
+            yield return null;
+
+            room.Enter();
+            room.ChangeSetting(0, 0.9f);
+            menu.Open();
+            yield return null;
+
+            menu.OpenConfirmResetDialog();
+            yield return null;
+
+            Assert.That(menu.IsConfirmDialogOpen, Is.True);
+            Assert.That(EventSystem.current.currentSelectedGameObject, Is.Not.Null);
+            Assert.That(EventSystem.current.currentSelectedGameObject.name, Is.EqualTo("KeepProgressButton"));
+
+            // Canceling keeps progress and does not trigger the door knob.
+            menu.CancelReset();
+            yield return null;
+            Assert.That(menu.IsConfirmDialogOpen, Is.False);
+            Assert.That(doorKnob.ChangeCount, Is.EqualTo(0));
+            Assert.That(room.GetSettingValue(0), Is.EqualTo(0.9f).Within(1e-4f));
+
+            // Confirming Reset restores default AND triggers the door knob with SettingApplied feedback.
+            int doorAppliedCount = 0;
+            Action<SettingKnob, float> handler = (knob, value) =>
+            {
+                if (knob == doorKnob && Mathf.Approximately(value, 1f))
+                {
+                    doorAppliedCount++;
+                }
+            };
+
+            GameEvents.SettingApplied += handler;
+            try
+            {
+                menu.OpenConfirmResetDialog();
+                menu.ConfirmReset();
+                yield return null;
+            }
+            finally
+            {
+                GameEvents.SettingApplied -= handler;
+            }
+
+            Assert.That(menu.IsConfirmDialogOpen, Is.False);
+            Assert.That(room.GetSettingValue(0), Is.EqualTo(0.3f).Within(1e-4f));
+            Assert.That(doorKnob.Value, Is.EqualTo(1f));
+            Assert.That(doorAppliedCount, Is.EqualTo(1));
+        }
+
+        [UnityTest]
+        public IEnumerator RealPause_ClosesOpenSettingsMenu()
+        {
+            EnsureEventSystem();
+            RecordingKnob knob = CreateKnob("Knob");
+            RoomController room = CreateRoom(
+                "Room_PauseTest",
+                ConventionBreak.None,
+                new[] { SettingBinding.Slider("Brightness", knob, 0.5f) },
+                showReset: false,
+                resetKnob: null);
+
+            SettingsMenu menu = CreateMenu(startUnlocked: true);
+            yield return null;
+
+            room.Enter();
+            menu.Open();
+            Assert.That(menu.IsOpen, Is.True);
+
+            PauseService.SetPaused(true);
+            yield return null;
+
+            Assert.That(menu.IsOpen, Is.False);
+            PauseService.SetPaused(false);
+        }
+
+        void EnsureEventSystem()
+        {
+            if (EventSystem.current != null)
+            {
+                return;
+            }
+
+            var esGo = new GameObject("TestEventSystem", typeof(EventSystem));
+            spawned.Add(esGo);
+        }
+
+        RecordingKnob CreateKnob(string name)
+        {
+            var go = new GameObject(name);
+            spawned.Add(go);
+            return go.AddComponent<RecordingKnob>();
+        }
+
+        RoomController CreateRoom(string name, ConventionBreak breaks, SettingBinding[] bindings,
+            bool showReset, SettingKnob resetKnob)
+        {
+            var go = new GameObject(name);
+            go.SetActive(false);
+            spawned.Add(go);
+
+            var room = go.AddComponent<RoomController>();
+            room.Configure("vTest", name, Color.cyan, new PatchNote("vTest", name, new[] { "c" }, new[] { "k" }, false),
+                breaks, go.transform, bindings);
+            room.ConfigureReset(showReset, resetKnob);
+            go.SetActive(true);
+            return room;
+        }
+
+        SettingsMenu CreateMenu(bool startUnlocked)
+        {
+            var go = new GameObject("TestSettingsMenu");
+            go.SetActive(false);
+            spawned.Add(go);
+
+            var menu = go.AddComponent<SettingsMenu>();
+            menu.ConfigureStartUnlocked(startUnlocked);
+            go.SetActive(true);
+            return menu;
+        }
+    }
+}
