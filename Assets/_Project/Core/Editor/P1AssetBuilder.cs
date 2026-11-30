@@ -24,6 +24,7 @@ namespace KnownIssues.EditorTools
         const string Room1Path = "Assets/_Project/Rooms/Room_v1_0/Room_v1_0.prefab";
         const string Room5Path = "Assets/_Project/Rooms/Room_v2_0/Room_v2_0.prefab";
         const string MainScenePath = "Assets/_Project/Scenes/Main.unity";
+        const string FeedbackSystemsPath = "Assets/_Project/Feedback/Prefabs/FeedbackSystems.prefab";
 
         const string FloorMatPath = "Assets/_Project/Shared/Materials/M_Floor.mat";
         const string WallMatPath = "Assets/_Project/Shared/Materials/M_Wall.mat";
@@ -404,6 +405,29 @@ namespace KnownIssues.EditorTools
 
             EditorSceneManager.MarkSceneDirty(scene);
             EditorSceneManager.SaveScene(scene);
+        }
+
+        [MenuItem("Working as Intended/Integrate FeedbackSystems into Main")]
+        public static void IntegrateFeedbackSystemsIntoMain()
+        {
+            GameObject prefab = AssetDatabase.LoadAssetAtPath<GameObject>(FeedbackSystemsPath);
+            if (prefab == null)
+            {
+                throw new InvalidOperationException($"FeedbackSystems prefab not found at {FeedbackSystemsPath}.");
+            }
+
+            Scene scene = EditorSceneManager.OpenScene(MainScenePath, OpenSceneMode.Single);
+            if (GameObject.Find("FeedbackSystems") == null)
+            {
+                PrefabUtility.InstantiatePrefab(prefab, scene);
+                EditorSceneManager.MarkSceneDirty(scene);
+                EditorSceneManager.SaveScene(scene);
+                Debug.Log("[P1AssetBuilder] Added FeedbackSystems.prefab to Main.unity.");
+            }
+            else
+            {
+                Debug.Log("[P1AssetBuilder] FeedbackSystems already present in Main.unity.");
+            }
         }
 
         static void BuildOuterShell(Transform geometry, Palette palette, float length)
