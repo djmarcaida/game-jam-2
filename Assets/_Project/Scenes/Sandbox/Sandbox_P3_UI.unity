@@ -147,7 +147,7 @@ Transform:
   m_GameObject: {fileID: 5650739}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 0, y: 2.5, z: 18}
+  m_LocalPosition: {x: 0, y: 2.5, z: 62}
   m_LocalScale: {x: 14.6, y: 5, z: 0.3}
   m_ConstrainProportionsScale: 0
   m_Children: []
@@ -355,7 +355,7 @@ Transform:
   m_GameObject: {fileID: 655183645}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 0, y: 2.5, z: 17}
+  m_LocalPosition: {x: 0, y: 2.5, z: 61}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
@@ -702,7 +702,16 @@ PrefabInstance:
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
-    m_AddedComponents: []
+    m_AddedComponents:
+    - targetCorrespondingSourceObject: {fileID: 8739062684822297239, guid: a7fcecd15460a094baa3ada9d0542cf2, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 0}
+    - targetCorrespondingSourceObject: {fileID: 740972399122634694, guid: a7fcecd15460a094baa3ada9d0542cf2, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 0}
+    - targetCorrespondingSourceObject: {fileID: 2173089717084343536, guid: a7fcecd15460a094baa3ada9d0542cf2, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 0}
   m_SourcePrefab: {fileID: 100100000, guid: a7fcecd15460a094baa3ada9d0542cf2, type: 3}
 --- !u!4 &1942656722 stripped
 Transform:
