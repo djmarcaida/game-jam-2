@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using KnownIssues.Bots;
 using KnownIssues.Bots.EditorTools;
 using KnownIssues.Core;
+using KnownIssues.EditorTools;
 using KnownIssues.Feedback;
 using KnownIssues.Feedback.EditorTools;
 using KnownIssues.UI;
