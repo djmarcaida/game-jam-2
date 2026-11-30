@@ -26,6 +26,10 @@ namespace KnownIssues.Core
         float pitch;
         bool menuOpen;
         bool realPaused;
+        float defaultMoveSpeed;
+        float defaultJumpHeight;
+        float defaultGravityScale;
+        float defaultFieldOfView;
 
         public Camera Camera => playerCamera;
         public bool IsGrounded => controller.isGrounded;
@@ -86,7 +90,23 @@ namespace KnownIssues.Core
                 return;
             }
 
+            defaultMoveSpeed = moveSpeed;
+            defaultJumpHeight = jumpHeight;
+            defaultGravityScale = gravityScale;
+            defaultFieldOfView = playerCamera.fieldOfView;
             Active = this;
+        }
+
+        /// <summary>Restores player movement/camera properties before a newly entered room applies its own knobs.</summary>
+        internal void ResetKnobsToDefaults()
+        {
+            moveSpeed = defaultMoveSpeed;
+            jumpHeight = defaultJumpHeight;
+            gravityScale = defaultGravityScale;
+            if (playerCamera != null)
+            {
+                playerCamera.fieldOfView = defaultFieldOfView;
+            }
         }
 
         void OnEnable()

@@ -82,6 +82,7 @@ namespace KnownIssues.Core
             }
 
             Current = this;
+            PlayerMotor.Active?.ResetKnobsToDefaults();
             ApplyCurrentValues(true);
             GameEvents.RaiseRoomEntered(this);
         }
