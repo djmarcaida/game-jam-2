@@ -29,7 +29,11 @@ namespace KnownIssues.Core
         [Tooltip("Optional knob driven to 1 with feedback when Reset to Default is confirmed (e.g. Room 5 exit door).")]
         [SerializeField] SettingKnob resetTriggerKnob;
 
+        [Tooltip("Optional toast shown once on the first setting change in this room.")]
+        [SerializeField] string firstSettingToast = "";
+
         float[] rawValues = Array.Empty<float>();
+        bool firstSettingToastShown;
 
         public string Version => version;
         public string RoomName => roomName;
@@ -57,6 +61,12 @@ namespace KnownIssues.Core
             CheckIndex(index);
             settings[index].Apply(raw, true);
             rawValues[index] = raw;
+
+            if (!firstSettingToastShown && !string.IsNullOrWhiteSpace(firstSettingToast))
+            {
+                firstSettingToastShown = true;
+                GameEvents.RaiseToastRequested(firstSettingToast);
+            }
         }
 
         /// <summary>Puts every setting back to its default, with feedback, and fires any reset trigger knob.</summary>
@@ -172,6 +182,8 @@ namespace KnownIssues.Core
             showResetToDefault = showReset;
             resetTriggerKnob = triggerKnob;
         }
+
+        internal void ConfigureToast(string message) => firstSettingToast = message ?? "";
 
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
         static void ResetForPlayMode() => Current = null;

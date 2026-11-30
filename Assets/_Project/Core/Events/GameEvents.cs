@@ -46,6 +46,9 @@ namespace KnownIssues.Core
         /// <summary>The player reached the real exit.</summary>
         public static event Action LevelCompleted;
 
+        /// <summary>Something asked the HUD to show a short toast message.</summary>
+        public static event Action<string> ToastRequested;
+
         public static void RaiseRoomEntered(RoomController room) => RoomEntered?.Invoke(room);
         public static void RaiseSettingApplied(SettingKnob knob, float value01) => SettingApplied?.Invoke(knob, value01);
         public static void RaiseIntegrityChanged(float current, float max) => IntegrityChanged?.Invoke(current, max);
@@ -57,6 +60,7 @@ namespace KnownIssues.Core
         public static void RaiseSettingsMenuToggled(bool open) => SettingsMenuToggled?.Invoke(open);
         public static void RaiseInteractTargetChanged(IInteractable target) => InteractTargetChanged?.Invoke(target);
         public static void RaiseLevelCompleted() => LevelCompleted?.Invoke();
+        public static void RaiseToastRequested(string message) => ToastRequested?.Invoke(message);
 
         // Kept internal so nothing but PauseService can claim a real pause.
         internal static void RaiseRealPauseChanged(bool paused) => RealPauseChanged?.Invoke(paused);
@@ -77,6 +81,7 @@ namespace KnownIssues.Core
             SettingsMenuToggled = null;
             InteractTargetChanged = null;
             LevelCompleted = null;
+            ToastRequested = null;
         }
     }
 }

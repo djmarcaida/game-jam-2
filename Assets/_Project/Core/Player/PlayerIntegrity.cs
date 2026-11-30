@@ -60,6 +60,13 @@ namespace KnownIssues.Core
             Respawn();
         }
 
+        /// <summary>Sends the player back to the current room's checkpoint without flashing zero integrity.</summary>
+        public void RespawnAtCheckpoint()
+        {
+            lastHitTime = Time.time;
+            Respawn();
+        }
+
         void Awake()
         {
             motor = GetComponent<PlayerMotor>();
