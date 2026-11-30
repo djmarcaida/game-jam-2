@@ -16,7 +16,7 @@ namespace KnownIssues.EditorTools
     /// <summary>
     /// Creates the scaffold: shared materials and prefabs, one placeholder prefab per room, Main.unity and
     /// one sandbox scene per owner. It only creates assets that are missing, so running it again never
-    /// overwrites anyone's work. Menu: Known Issues > Create Missing Scaffold Assets.
+    /// overwrites anyone's work. Menu: Working as Intended > Create Missing Scaffold Assets.
     /// </summary>
     public static class ScaffoldBuilder
     {
@@ -76,7 +76,7 @@ namespace KnownIssues.EditorTools
             ("Sandbox_P4_Feedback", "Room_v1_1"),
         };
 
-        [MenuItem("Known Issues/Create Missing Scaffold Assets")]
+        [MenuItem("Working as Intended/Create Missing Scaffold Assets")]
         public static void BuildAll()
         {
             EditorSceneManager.NewScene(NewSceneSetup.EmptyScene, NewSceneMode.Single);
@@ -105,7 +105,7 @@ namespace KnownIssues.EditorTools
             }
 
             EditorBuildSettings.scenes = new[] { new EditorBuildSettingsScene(MainScenePath, true) };
-            PlayerSettings.productName = "Known Issues";
+            PlayerSettings.productName = "Working as Intended";
             PlayerSettings.companyName = "Game Jam 2 Team";
             AssetDatabase.SaveAssets();
             Debug.Log("[ScaffoldBuilder] Scaffold assets are in place.");

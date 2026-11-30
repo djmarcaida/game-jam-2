@@ -1,4 +1,4 @@
-# Known Issues: game plan
+# Working as Intended: game plan
 
 Game Jam 2, theme "Adversarial Interfaces". Submission is due 11:59 PM on 30 November 2026.
 
@@ -13,11 +13,11 @@ Unity 6000.6.0f1 with URP. Everyone must open the project with exactly this vers
 
 ## The game
 
-Known Issues is a first-person puzzle game set inside a buggy piece of software whose interface misleads the player. Each room is a new version of the build. To get through a room, the player opens the Settings menu, which never pauses the game, and works out what each setting really does, because the labels lie and change with every update. "Brightness" might set your jump height, and "Subtitles" might extend a bridge. The truth leaks through other channels: every change plays the sound of the thing it actually affected, from where that thing is, and makes it spark. Patrol bots guard the rooms, and hidden settings control their speed and route, so the player has to configure them out of the way or onto a pressure plate. Between rooms the game's own screens lie as well: a pause that does not pause, a Game Over you can walk away from, and a victory screen that is not the end.
+Working as Intended is a first-person puzzle game set inside a buggy piece of software whose interface misleads the player. Each room is a new version of the build. To get through a room, the player opens the Settings menu, which never pauses the game, and works out what each setting really does, because the labels lie and change with every update. "Brightness" might set your jump height, and "Subtitles" might extend a bridge. The truth leaks through other channels: every change plays the sound of the thing it actually affected, from where that thing is, and makes it spark. Patrol bots guard the rooms, and hidden settings control their speed and route, so the player has to configure them out of the way or onto a pressure plate. Between rooms the game's own screens lie as well: a pause that does not pause, a Game Over you can walk away from, and a victory screen that is not the end.
 
 ## How we read the theme
 
-The brief asks what happens when the UI is the player's enemy. We read "enemy" as an unreliable narrator. The interface never attacks the player; it tells them things that are not true, and the player has to learn when to stop believing it.
+The brief asks what happens when the UI is the player's enemy. We read "enemy" as an unreliable narrator. The interface never attacks the player; it tells them things that are not true, and the player has to learn when to stop believing it. The title is the interface's own excuse: whatever it does to the player, its toasts report that everything is working as intended.
 
 The UI lies on four layers, and the level introduces them one at a time:
 
@@ -37,7 +37,7 @@ Our groupmate's tutorial idea survives in a changed form. New settings are unloc
 These four rules are the game's honest channels. Every room must respect them, because they are what make the puzzles fair.
 
 1. Labels lie, but sound and sparks do not. When a setting changes something, that thing plays a sound from its own position in 3D space and emits particles.
-2. In patch notes, the "Changes" list may lie, but the "Known issues" list is always true. This is where the title comes from.
+2. In patch notes, the "Changes" list may lie, but the "Known issues" list is always true. It is the one part of the patch notes the player can always trust.
 3. Real system screens freeze the world, muffle the audio and play a chime. Fake screens do none of that: the world keeps sounding, and glitch particles crawl along the screen edges.
 4. Bots never lie. Their footsteps, speed and route are always real, whatever the settings menu claims.
 
@@ -67,7 +67,7 @@ The level is one scene, `Main.unity`, holding five rooms in a line. Each room is
 
 The player spawns in a dim room next to a patch-note pedestal. Its card reads "Added: Settings menu (Esc)" with no known issues. Reading the card is a real system screen (the world freezes, audio muffles, a chime plays), and closing it unlocks the Settings menu.
 
-The room is too dark to see a path of floating platforms, and the exit ledge is too high to jump onto. Both settings are honest: Brightness raises the lights and Jump Height raises the jump. The room teaches the player that every change makes the affected thing hum and spark.
+The room is too dark to see a path of floating platforms, and the exit ledge is too high to jump onto. Both settings are honest: Brightness raises the lights and Jump Height raises the jump. The room teaches the player that every change makes the affected thing hum and spark. A toast reads "Everything is working as intended", which is true here and only here; the same toast returns in later rooms while the UI lies.
 
 ### Room 2, v1.1 Relabelled (P4)
 
@@ -146,7 +146,7 @@ All three features are built to be essential. In the deck we present Audio and N
 Assets/
   _Project/
     Core/        P1  events, player, integrity, rooms, settings bindings, settings menu
-      Editor/        ScaffoldBuilder (menu: Known Issues > Create Missing Scaffold Assets)
+      Editor/        ScaffoldBuilder (menu: Working as Intended > Create Missing Scaffold Assets)
       Tests/         binding tests and sandbox smoke tests (Test Runner, PlayMode tab)
     Bots/        P2  bot AI, bot knobs, pressure plate, door
     UI/          P3  HUD, fake screens, patch-note cards, toasts, main menu
@@ -165,6 +165,8 @@ Assets/
 ```
 
 Only P1 edits `Main.unity` and `Core/`. Everyone else works in their own sandbox scene and ships prefabs. Unity scenes merge badly, so this rule is what lets four people work on one project in one day. If you need a change in Core, ask P1 in the group chat.
+
+The code namespace is `KnownIssues`, the project's working title. It stays that way so nobody's code breaks; only the game's visible name is Working as Intended.
 
 Core is its own assembly (`KnownIssues.Core.asmdef`). Scripts in Bots, UI and Feedback can use it with no setup. If P1 makes Core depend on another package, P1 adds that package's assembly to the asmdef's references.
 
@@ -279,11 +281,11 @@ Paste your package's prompt into your AI tool together with this file.
 
 Common context for every prompt:
 
-> This is a Unity 6000.6.0f1 URP project called Known Issues: a first-person puzzle game where the UI misleads the player. Read `docs/PLAN.md` first. The shared contracts are in `Assets/_Project/Core` (namespace `KnownIssues.Core`). Do not edit anything in `Core` or `Main.unity`. Use only Unity Registry packages and write all code yourself: no Asset Store scripts and no DOTween. Use uGUI with TextMeshPro for UI, never `OnGUI`. Use URP shaders (`Universal Render Pipeline/Lit`). Keep classes small, fields private with `[SerializeField]`, and talk to other packages only through `GameEvents`, `SettingKnob` and `IDamageable`.
+> This is a Unity 6000.6.0f1 URP project called Working as Intended (code namespace `KnownIssues`): a first-person puzzle game where the UI misleads the player. Read `docs/PLAN.md` first. The shared contracts are in `Assets/_Project/Core` (namespace `KnownIssues.Core`). Do not edit anything in `Core` or `Main.unity`. Use only Unity Registry packages and write all code yourself: no Asset Store scripts and no DOTween. Use uGUI with TextMeshPro for UI, never `OnGUI`. Use URP shaders (`Universal Render Pipeline/Lit`). Keep classes small, fields private with `[SerializeField]`, and talk to other packages only through `GameEvents`, `SettingKnob` and `IDamageable`.
 
 P2 prompt:
 
-> I own package P2, Bots and Navigation, in `Assets/_Project/Bots` and `Assets/_Project/Rooms/Room_v1_2`, namespace `KnownIssues.Bots`. Build the deliverables listed under P2 in `docs/PLAN.md`, testing in `Assets/_Project/Scenes/Sandbox/Sandbox_P2.unity`. Bots use `NavMeshAgent` with a `NavMeshSurface` from the AI Navigation package. Bot speed and route are controlled only through `BotSpeedKnob` and `BotRouteKnob`, which extend `SettingKnob`. Damage the player through `IDamageable`. Find the player through `PlayerMotor.Active`.
+> I own package P2, Bots and Navigation, in `Assets/_Project/Bots` and `Assets/_Project/Rooms/Room_v1_2`, namespace `KnownIssues.Bots`. Build the deliverables listed under P2 in `docs/PLAN.md`, testing in `Assets/_Project/Scenes/Sandbox/Sandbox_P2_Bots.unity`. Bots use `NavMeshAgent` with a `NavMeshSurface` from the AI Navigation package. Bot speed and route are controlled only through `BotSpeedKnob` and `BotRouteKnob`, which extend `SettingKnob`. Damage the player through `IDamageable`. Find the player through `PlayerMotor.Active`.
 
 P1, P3 and P4 prompts follow the same pattern: name your package, your folders and namespace (`KnownIssues.Core`, `KnownIssues.UI`, `KnownIssues.Feedback`), your sandbox scene, and the deliverables list.
 
@@ -336,7 +338,7 @@ The retro desktop look must be original: grey bevelled windows, title bars, pixe
 
 The rubric gives 20 points for a deck that fully explains the implementation and framework of the game and its core features.
 
-1. Title: Known Issues, team members and roles
+1. Title: Working as Intended, team members and roles
 2. How we interpreted the theme: the UI as an unreliable narrator, the four layers of lies
 3. How the theme affects gameplay: the core loop, learnable and escalating lies, the rules of the lies
 4. Level walkthrough: v1.0 to v2.0, one slide with a screenshot per room

@@ -17,7 +17,7 @@ namespace KnownIssues.Core
         [Tooltip("What this version claims to change. May lie.")]
         [SerializeField, TextArea] string[] changes = Array.Empty<string>();
 
-        [Tooltip("Always true. This is the honest channel the game's title refers to.")]
+        [Tooltip("Always true: the one part of the patch notes the player can trust.")]
         [SerializeField, TextArea] string[] knownIssues = Array.Empty<string>();
 
         [Tooltip("Reading this note makes the Settings menu available.")]
