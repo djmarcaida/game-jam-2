@@ -764,6 +764,7 @@ GameObject:
   m_Component:
   - component: {fileID: 215292447415489357}
   - component: {fileID: 7199837296465609097}
+  - component: {fileID: 3632929903165961882}
   m_Layer: 0
   m_Name: Lights
   m_TagString: Untagged
@@ -810,6 +811,24 @@ MonoBehaviour:
   - {fileID: 3314976223973095231}
   intensityAtZero: 0.05
   intensityAtOne: 10
+--- !u!114 &3632929903165961882
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 3015768821770103003}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 2d33df1636cda994fa47259a46873e1b, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: KnownIssues.Feedback::KnownIssues.Feedback.KnobFeedback
+  clip: {fileID: 8300000, guid: 48d3b961243204f48ab3e8f217358711, type: 3}
+  burstPrefab: {fileID: 0}
+  pitchRange: {x: 0.85, y: 1.3}
+  volume: 0.85
+  burstCount: 18
+  force2D: 0
 --- !u!1 &3176926095677984928
 GameObject:
   m_ObjectHideFlags: 0
@@ -2291,6 +2310,7 @@ GameObject:
   m_Component:
   - component: {fileID: 5737862716787640761}
   - component: {fileID: 8487572049026256940}
+  - component: {fileID: 758099351695892320}
   m_Layer: 0
   m_Name: JumpKnob
   m_TagString: Untagged
@@ -2329,6 +2349,24 @@ MonoBehaviour:
   trueEffect: Player jump height, 0.8 m to 2.4 m.
   heightAtZero: 0.8
   heightAtOne: 2.4
+--- !u!114 &758099351695892320
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 7602662073281670676}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 2d33df1636cda994fa47259a46873e1b, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: KnownIssues.Feedback::KnownIssues.Feedback.KnobFeedback
+  clip: {fileID: 8300000, guid: f659ca8b14e10ac41a7729a1682fc764, type: 3}
+  burstPrefab: {fileID: 0}
+  pitchRange: {x: 0.85, y: 1.35}
+  volume: 0.85
+  burstCount: 16
+  force2D: 1
 --- !u!1 &7875352182997371113
 GameObject:
   m_ObjectHideFlags: 0

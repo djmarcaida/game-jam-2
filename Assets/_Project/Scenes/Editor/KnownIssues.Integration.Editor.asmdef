@@ -1,0 +1,29 @@
+{
+    "name": "KnownIssues.Integration.Editor",
+    "rootNamespace": "KnownIssues.Integration.EditorTools",
+    "references": [
+        "KnownIssues.Core",
+        "KnownIssues.Core.Editor",
+        "KnownIssues.Bots",
+        "KnownIssues.Bots.Editor",
+        "KnownIssues.UI",
+        "KnownIssues.UI.Editor",
+        "KnownIssues.Feedback",
+        "KnownIssues.Feedback.Editor",
+        "Unity.AI.Navigation",
+        "Unity.AI.Navigation.Editor",
+        "Unity.TextMeshPro",
+        "UnityEngine.UI"
+    ],
+    "includePlatforms": [
+        "Editor"
+    ],
+    "excludePlatforms": [],
+    "allowUnsafeCode": false,
+    "overrideReferences": false,
+    "precompiledReferences": [],
+    "autoReferenced": true,
+    "defineConstraints": [],
+    "versionDefines": [],
+    "noEngineReferences": false
+}

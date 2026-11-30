@@ -2585,7 +2585,8 @@ MonoBehaviour:
   dropDelay: 0.15
   swingSeconds: 0.25
   closeAfter: 3
-  clunkClip: {fileID: 0}
+  clunkClip: {fileID: 8300000, guid: 1da4da4d5d2c8a549a14746749ccbc24, type: 3}
+  mixerGroup: {fileID: 5089849324405687781, guid: 1efa09f548b6df3498f60e62fd365ac4, type: 2}
 --- !u!1 &3790055587542593589
 GameObject:
   m_ObjectHideFlags: 0
