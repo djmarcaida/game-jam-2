@@ -66,8 +66,10 @@ namespace KnownIssues.Bots
         float hopElapsed;
         float hopDuration;
         float hopSpeed;
-        bool routeSwitchAfterHop;
-        bool returnAfterHop;
+        // Requests that arrive while the agent cannot be steered (mid-hop, on a link, inactive or off the mesh)
+        // wait here and are applied by the next Update that can steer.
+        bool routeSwitchPending;
+        bool returnPending;
 
         PlayerMotor cachedPlayer;
         IDamageable cachedDamageable;
@@ -250,6 +252,8 @@ namespace KnownIssues.Bots
                 return;
             }
 
+            ApplyPendingRequests();
+
             float now = Time.time;
             PlayerMotor player = PlayerMotor.Active;
             if (player != null && TryContact(player, now))
@@ -395,7 +399,10 @@ namespace KnownIssues.Bots
             agent.speed = state == BotState.Chase ? baseSpeed * chaseSpeedMultiplier : baseSpeed;
         }
 
-        /// <summary>Applies the selected route now, or after the hop or Start if the bot cannot act yet.</summary>
+        /// <summary>
+        /// Applies the selected route now, or as soon as the agent can be steered again. Before Start nothing is
+        /// needed, because Start begins patrolling the selected route.
+        /// </summary>
         void RequestRouteSwitch()
         {
             if (!agentReady)
@@ -403,13 +410,34 @@ namespace KnownIssues.Bots
                 return;
             }
 
-            if (hopping)
+            if (!CanSteer())
             {
-                routeSwitchAfterHop = true;
+                routeSwitchPending = true;
                 return;
             }
 
             ApplyRouteSwitch();
+        }
+
+        /// <summary>SetDestination is only legal on an active agent that stands on the NavMesh and not on a link.</summary>
+        bool CanSteer() => !hopping && agent.isActiveAndEnabled && agent.isOnNavMesh && !agent.isOnOffMeshLink;
+
+        void ApplyPendingRequests()
+        {
+            if (routeSwitchPending)
+            {
+                routeSwitchPending = false;
+                ApplyRouteSwitch();
+            }
+
+            if (returnPending)
+            {
+                returnPending = false;
+                if (state == BotState.Chase)
+                {
+                    EnterReturn();
+                }
+            }
         }
 
         void ApplyRouteSwitch()
@@ -437,13 +465,13 @@ namespace KnownIssues.Bots
                 return;
             }
 
-            if (hopping)
-            {
-                returnAfterHop = true;
-            }
-            else if (agent.isOnNavMesh)
+            if (CanSteer())
             {
                 EnterReturn();
+            }
+            else
+            {
+                returnPending = true;
             }
         }
 
@@ -573,29 +601,9 @@ namespace KnownIssues.Bots
             transform.position = hopEnd;
             agent.CompleteOffMeshLink();
             hopping = false;
-            FinishHop();
-        }
-
-        void FinishHop()
-        {
-            if (!agent.isOnNavMesh)
+            if (CanSteer())
             {
-                return;
-            }
-
-            bool switchRoute = routeSwitchAfterHop;
-            bool goBack = returnAfterHop;
-            routeSwitchAfterHop = false;
-            returnAfterHop = false;
-
-            if (switchRoute)
-            {
-                ApplyRouteSwitch();
-            }
-
-            if (goBack && state == BotState.Chase)
-            {
-                EnterReturn();
+                ApplyPendingRequests();
             }
         }
 
