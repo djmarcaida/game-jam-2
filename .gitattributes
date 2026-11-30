@@ -36,3 +36,8 @@
 *.mov  binary
 *.ttf  binary
 *.otf  binary
+*.exe  binary
+*.dll  binary
+*.assets binary
+*.resS binary
+*.resource binary
