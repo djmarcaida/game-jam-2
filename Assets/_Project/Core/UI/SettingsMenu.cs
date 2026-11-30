@@ -268,7 +268,7 @@ namespace KnownIssues.Core
             rowFocusEntries.Clear();
             activeDropdowns.Clear();
 
-            titleText.text = room == null ? "Settings" : $"Settings  —  {room.Version} ({room.RoomName})";
+            titleText.text = room == null ? "Settings" : $"Settings  -  {room.Version} ({room.RoomName})";
             Color headerBase = room != null ? room.AccentColor : DefaultTitleBarColor;
             titleBarImage.color = Color.Lerp(headerBase * 0.72f, DefaultTitleBarColor, 0.25f);
             titleBarImage.color = new Color(titleBarImage.color.r, titleBarImage.color.g, titleBarImage.color.b, 1f);

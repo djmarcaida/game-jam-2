@@ -275,20 +275,6 @@ Deliverables:
 
 Done when the Room 2 puzzle can be solved with the labels hidden, by sound and particles alone.
 
-## Prompts for vibe coding
-
-Paste your package's prompt into your AI tool together with this file.
-
-Common context for every prompt:
-
-> This is a Unity 6000.6.0f1 URP project called Working as Intended (code namespace `KnownIssues`): a first-person puzzle game where the UI misleads the player. Read `docs/PLAN.md` first. The shared contracts are in `Assets/_Project/Core` (namespace `KnownIssues.Core`). Do not edit anything in `Core` or `Main.unity`. Use only Unity Registry packages and write all code yourself: no Asset Store scripts and no DOTween. Use uGUI with TextMeshPro for UI, never `OnGUI`. Use URP shaders (`Universal Render Pipeline/Lit`). Keep classes small, fields private with `[SerializeField]`, and talk to other packages only through `GameEvents`, `SettingKnob` and `IDamageable`.
-
-P2 prompt:
-
-> I own package P2, Bots and Navigation, in `Assets/_Project/Bots` and `Assets/_Project/Rooms/Room_v1_2`, namespace `KnownIssues.Bots`. Build the deliverables listed under P2 in `docs/PLAN.md`, testing in `Assets/_Project/Scenes/Sandbox/Sandbox_P2_Bots.unity`. Bots use `NavMeshAgent` with a `NavMeshSurface` from the AI Navigation package. Bot speed and route are controlled only through `BotSpeedKnob` and `BotRouteKnob`, which extend `SettingKnob`. Damage the player through `IDamageable`. Find the player through `PlayerMotor.Active`.
-
-P1, P3 and P4 prompts follow the same pattern: name your package, your folders and namespace (`KnownIssues.Core`, `KnownIssues.UI`, `KnownIssues.Feedback`), your sandbox scene, and the deliverables list.
-
 ## Schedule for today
 
 | Time | Everyone |

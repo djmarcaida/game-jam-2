@@ -45,8 +45,8 @@ public void Set(float value01)
 ## Level Integration (`Main.unity`)
 
 All five room prefabs share the `14 m × 5 m` doorway contract at local `z = 0` and are chained contiguously along `+Z` by `LevelIntegrator`:
-- `Room_v1_0` (`0..18 m`): Honest tutorial — dark floating platforms (`Brightness`) + `1.75 m` ledge (`Jump Height`).
-- `Room_v1_1` (`18..36 m`): Lying labels + `InvertedToggles` — drawbridge, jump step, and steam vent.
-- `Room_v1_2` (`36..54 m`): Reversed values + inverted/swapped Integrity bar — NavMesh bots, alcove link, pressure plate.
+- `Room_v1_0` (`0..18 m`): Honest tutorial - dark floating platforms (`Brightness`) + `1.75 m` ledge (`Jump Height`).
+- `Room_v1_1` (`18..36 m`): Lying labels + `InvertedToggles` - drawbridge, jump step, and steam vent.
+- `Room_v1_2` (`36..54 m`): Reversed values + inverted/swapped Integrity bar - NavMesh bots, alcove link, pressure plate.
 - `Room_v1_3` (`54..116 m`): Fake Pause, Fake Game Over shaft, Fake Loading hall + wrong `[E]` prompt + inverted menu nav.
 - `Room_v2_0` (`116..142 m`): All 5 convention breaks + closing-in NavMesh bots + confirmshaming Reset door → fake Victory credits corridor → real shutdown terminal.
