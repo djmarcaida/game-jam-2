@@ -281,6 +281,112 @@ namespace KnownIssues.Core.Tests
             Assert.That(motor.FieldOfView, Is.EqualTo(defaultFov).Within(1e-4f));
         }
 
+        [UnityTest]
+        public IEnumerator RoomController_RaisesToastRequestedOnceOnFirstSettingChange()
+        {
+            RecordingKnob knob = CreateKnob("ToastKnob");
+            RoomController room = CreateRoom(
+                "Room_ToastTest",
+                ConventionBreak.None,
+                new[] { SettingBinding.Slider("Brightness", knob, 0.2f) },
+                showReset: false,
+                resetKnob: null,
+                firstToast: "Everything is working as intended.");
+            yield return null;
+
+            int count = 0;
+            string received = null;
+            Action<string> handler = msg =>
+            {
+                count++;
+                received = msg;
+            };
+
+            GameEvents.ToastRequested += handler;
+            try
+            {
+                room.Enter();
+                Assert.That(count, Is.EqualTo(0), "Silent default application must not raise toast.");
+
+                room.ChangeSetting(0, 0.6f);
+                room.ChangeSetting(0, 0.9f);
+                yield return null;
+            }
+            finally
+            {
+                GameEvents.ToastRequested -= handler;
+            }
+
+            Assert.That(count, Is.EqualTo(1));
+            Assert.That(received, Is.EqualTo("Everything is working as intended."));
+        }
+
+        [UnityTest]
+        public IEnumerator PlayerIntegrity_RespawnAtCheckpoint_TeleportsWithoutZeroIntegrityFlash()
+        {
+            var respawnGo = new GameObject("CheckpointTarget");
+            respawnGo.transform.position = new Vector3(3f, 0.05f, 4f);
+            spawned.Add(respawnGo);
+
+            RecordingKnob knob = CreateKnob("RoomKnob");
+            var roomGo = new GameObject("Room_CheckpointTest");
+            roomGo.SetActive(false);
+            spawned.Add(roomGo);
+            var room = roomGo.AddComponent<RoomController>();
+            room.Configure("vTest", "Checkpoint", Color.cyan,
+                new PatchNote("vTest", "Checkpoint", new[] { "c" }, new[] { "k" }, false),
+                ConventionBreak.None, respawnGo.transform, new[] { SettingBinding.Slider("Knob", knob, 0.5f) });
+            roomGo.SetActive(true);
+
+            var playerGo = new GameObject("TestCheckpointPlayer");
+            playerGo.SetActive(false);
+            spawned.Add(playerGo);
+            var cc = playerGo.AddComponent<CharacterController>();
+            cc.center = new Vector3(0f, 0.9f, 0f);
+            cc.height = 1.8f;
+            cc.radius = 0.35f;
+            var camGo = new GameObject("Cam");
+            camGo.transform.SetParent(playerGo.transform, false);
+            camGo.AddComponent<Camera>();
+            var motor = playerGo.AddComponent<PlayerMotor>();
+            motor.ConfigureCamera(camGo.GetComponent<Camera>());
+            var integrity = playerGo.AddComponent<PlayerIntegrity>();
+            playerGo.SetActive(true);
+            yield return null;
+
+            room.Enter();
+            motor.Teleport(new Vector3(-2f, 0.05f, 10f), Quaternion.identity);
+
+            int respawnCount = 0;
+            bool sawZeroIntegrity = false;
+            Action onRespawn = () => respawnCount++;
+            Action<float, float> onIntegrity = (cur, max) =>
+            {
+                if (cur <= 0f)
+                {
+                    sawZeroIntegrity = true;
+                }
+            };
+
+            GameEvents.PlayerRespawned += onRespawn;
+            GameEvents.IntegrityChanged += onIntegrity;
+            try
+            {
+                integrity.RespawnAtCheckpoint();
+                yield return null;
+            }
+            finally
+            {
+                GameEvents.PlayerRespawned -= onRespawn;
+                GameEvents.IntegrityChanged -= onIntegrity;
+            }
+
+            Assert.That(Vector3.Distance(motor.transform.position, respawnGo.transform.position), Is.LessThan(0.5f));
+            Assert.That(respawnCount, Is.EqualTo(1));
+            Assert.That(sawZeroIntegrity, Is.False);
+            Assert.That(integrity.Current, Is.EqualTo(integrity.Max));
+        }
+
         void EnsureEventSystem()
         {
             if (EventSystem.current != null)
@@ -300,7 +406,7 @@ namespace KnownIssues.Core.Tests
         }
 
         RoomController CreateRoom(string name, ConventionBreak breaks, SettingBinding[] bindings,
-            bool showReset, SettingKnob resetKnob)
+            bool showReset, SettingKnob resetKnob, string firstToast = "")
         {
             var go = new GameObject(name);
             go.SetActive(false);
@@ -310,6 +416,7 @@ namespace KnownIssues.Core.Tests
             room.Configure("vTest", name, Color.cyan, new PatchNote("vTest", name, new[] { "c" }, new[] { "k" }, false),
                 breaks, go.transform, bindings);
             room.ConfigureReset(showReset, resetKnob);
+            room.ConfigureToast(firstToast);
             go.SetActive(true);
             return room;
         }
