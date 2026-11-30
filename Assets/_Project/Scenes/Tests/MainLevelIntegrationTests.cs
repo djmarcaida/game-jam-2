@@ -145,6 +145,58 @@ namespace KnownIssues.Integration.Tests
             Assert.That(fakeLoading.IsVisible, Is.False, "Entering a new room dismisses active fake screens.");
         }
 
+        [UnityTest]
+        public IEnumerator RoomController_AndSettingsMenu_SyncImmediatelyAcrossRoomBoundary()
+        {
+            yield return LoadMain();
+
+            SettingsMenu menu = Object.FindAnyObjectByType<SettingsMenu>();
+            GameEvents.RaiseSettingsUnlocked();
+            menu.Open();
+            yield return null;
+
+            // Step into Room 2 (z = 18..36) and verify Current + SettingsMenu switch immediately.
+            PlayerMotor.Active.Teleport(new Vector3(0f, 0.05f, 18.6f), Quaternion.identity);
+            for (int i = 0; i < 4; i++)
+            {
+                yield return new WaitForFixedUpdate();
+            }
+
+            yield return null;
+            Assert.That(RoomController.Current.Version, Is.EqualTo("v1.1"));
+
+            // Step back into Room 1 (z = 17.4, still close to boundary) and verify it switches back cleanly.
+            PlayerMotor.Active.Teleport(new Vector3(0f, 0.05f, 17.4f), Quaternion.identity);
+            for (int i = 0; i < 4; i++)
+            {
+                yield return new WaitForFixedUpdate();
+            }
+
+            yield return null;
+            Assert.That(RoomController.Current.Version, Is.EqualTo("v1.0"));
+            menu.Close();
+        }
+
+        [UnityTest]
+        public IEnumerator PlayerInteractor_DetectsPedestalWhenStandingNearbyLookingHorizontally()
+        {
+            yield return LoadMain();
+
+            PatchNotePickup pedestal = Object.FindObjectsByType<PatchNotePickup>(FindObjectsSortMode.None)
+                .OrderBy(p => p.transform.position.z)
+                .First();
+            PlayerInteractor interactor = PlayerMotor.Active.GetComponent<PlayerInteractor>();
+
+            // Stand 1.1m in front of the pedestal looking straight ahead horizontally (eye at y=1.6 above 1.1m pedestal).
+            Vector3 standPos = new Vector3(pedestal.transform.position.x, 0.05f, pedestal.transform.position.z - 1.1f);
+            PlayerMotor.Active.Teleport(standPos, Quaternion.identity);
+            yield return null;
+            yield return null;
+
+            Assert.That(interactor.Current, Is.SameAs(pedestal),
+                "Standing near a pedestal and facing it should show the [E] interact prompt even without looking steeply downward.");
+        }
+
         static IEnumerator LoadMain()
         {
 #if UNITY_EDITOR
