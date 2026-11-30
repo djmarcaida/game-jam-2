@@ -34,6 +34,8 @@ namespace KnownIssues.Core
 
         float[] rawValues = Array.Empty<float>();
         bool firstSettingToastShown;
+        Vector3 lastStayPlayerPos;
+        bool hasLastStayPos;
 
         public string Version => version;
         public string RoomName => roomName;
@@ -121,12 +123,29 @@ namespace KnownIssues.Core
 
         void OnTriggerStay(Collider other)
         {
-            if (Current == this || !other.TryGetComponent(out PlayerMotor player))
+            if (!other.TryGetComponent(out PlayerMotor player))
             {
                 return;
             }
 
-            float localZ = transform.InverseTransformPoint(player.transform.position).z;
+            Vector3 pos = player.transform.position;
+            if (Current == this)
+            {
+                lastStayPlayerPos = pos;
+                hasLastStayPos = true;
+                return;
+            }
+
+            bool moved = hasLastStayPos && (pos - lastStayPlayerPos).sqrMagnitude > 1e-4f;
+            lastStayPlayerPos = pos;
+            hasLastStayPos = true;
+
+            if (Current != null && !moved)
+            {
+                return;
+            }
+
+            float localZ = transform.InverseTransformPoint(pos).z;
             if (localZ >= 0f && localZ <= RoomLength)
             {
                 Enter();

@@ -14,6 +14,21 @@ namespace KnownIssues.Core.Tests
     {
         readonly List<GameObject> spawned = new List<GameObject>();
 
+        [SetUp]
+        public void SetUp()
+        {
+            // Isolate from any scene objects left loaded by prior PlayMode test fixtures.
+            foreach (RoomController existing in UnityEngine.Object.FindObjectsByType<RoomController>(FindObjectsSortMode.None))
+            {
+                existing.gameObject.SetActive(false);
+            }
+
+            foreach (SettingsMenu existing in UnityEngine.Object.FindObjectsByType<SettingsMenu>(FindObjectsSortMode.None))
+            {
+                existing.gameObject.SetActive(false);
+            }
+        }
+
         [TearDown]
         public void TearDown()
         {
