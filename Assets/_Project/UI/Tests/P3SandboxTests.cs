@@ -1,6 +1,7 @@
 using System.Collections;
 using System.Linq;
 using KnownIssues.Core;
+using KnownIssues.Feedback;
 using KnownIssues.UI.Room4;
 using NUnit.Framework;
 using UnityEngine;
@@ -79,6 +80,42 @@ namespace KnownIssues.UI.Tests
             Assert.That(victory.IsVisible, Is.True);
             Assert.That(victory.IsReal, Is.True);
             Assert.That(PauseService.IsPaused, Is.True);
+        }
+
+        [UnityTest]
+        public IEnumerator Chime_PlaysForRealScreensOnly()
+        {
+            yield return LoadSandbox();
+            PauseAudioController audio = Object.FindAnyObjectByType<PauseAudioController>();
+            Assert.That(audio, Is.Not.Null, "The P3 sandbox should contain P4's FeedbackSystems.");
+            int before = audio.RealPauseChimeCount;
+
+            GameEvents.RaiseFakeScreenRequested(FakeScreenType.Pause);
+            yield return null;
+            Assert.That(audio.RealPauseChimeCount, Is.EqualTo(before), "Fake screens never chime.");
+            Assert.That(audio.IsMuffled, Is.False, "Fake screens never muffle the world.");
+
+            GameEvents.RaisePatchNoteOpened(RoomController.Current.PatchNote);
+            yield return null;
+            Assert.That(audio.RealPauseChimeCount, Is.EqualTo(before + 1), "Real screens chime exactly once.");
+            Object.FindAnyObjectByType<PatchNoteCardView>().Close();
+        }
+
+        [UnityTest]
+        public IEnumerator FakeGameOverRetry_SendsThePlayerBackToTheRoomStart()
+        {
+            yield return LoadSandbox();
+            Transform room = RoomController.Current.transform;
+            PlayerMotor.Active.Teleport(room.TransformPoint(new Vector3(0f, 0.05f, 15f)), room.rotation);
+            GameEvents.RaiseFakeScreenRequested(FakeScreenType.GameOver);
+            yield return null;
+
+            Screen(FakeScreenType.GameOver).Primary.onClick.Invoke();
+            yield return null;
+
+            float distance = Vector3.Distance(PlayerMotor.Active.transform.position, RoomController.Current.RespawnPoint.position);
+            Assert.That(distance, Is.LessThan(0.5f), "Retry is the trap: it really restarts the room.");
+            Assert.That(Screen(FakeScreenType.GameOver).IsVisible, Is.False);
         }
 
         [UnityTest]

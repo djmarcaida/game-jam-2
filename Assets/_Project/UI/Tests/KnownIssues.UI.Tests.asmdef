@@ -4,6 +4,7 @@
     "references": [
         "KnownIssues.Core",
         "KnownIssues.UI",
+        "KnownIssues.Feedback",
         "UnityEngine.UI",
         "Unity.TextMeshPro",
         "UnityEngine.TestRunner",

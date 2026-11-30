@@ -77,7 +77,6 @@ namespace KnownIssues.UI
             DestroyGlitchPrefab();
             current = screens[FakeScreenType.Victory];
             PauseService.SetPaused(true);
-            owner.PlayRealChime();
             GameUI.ReleaseCursor();
             current.Show(true);
             Select(current);
@@ -137,7 +136,7 @@ namespace KnownIssues.UI
                     PlayerIntegrity integrity = FindAnyObjectByType<PlayerIntegrity>();
                     if (integrity != null)
                     {
-                        integrity.Kill();
+                        integrity.RespawnAtCheckpoint();
                     }
 
                     break;

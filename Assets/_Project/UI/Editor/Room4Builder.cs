@@ -6,6 +6,7 @@ using UnityEditor;
 using UnityEditor.Events;
 using UnityEditor.SceneManagement;
 using UnityEngine;
+using UnityEngine.Audio;
 using UnityEngine.SceneManagement;
 using Object = UnityEngine.Object;
 
@@ -29,6 +30,9 @@ namespace KnownIssues.UI.EditorTools
         const string SandboxPath = "Assets/_Project/Scenes/Sandbox/Sandbox_P3_UI.unity";
         const string MaterialsFolder = "Assets/_Project/Rooms/Room_v1_3/Materials";
         const string SharedMaterials = "Assets/_Project/Shared/Materials";
+        const string FeedbackSystemsPath = "Assets/_Project/Feedback/Prefabs/FeedbackSystems.prefab";
+        const string MixerPath = "Assets/_Project/Feedback/Audio/MainAudioMixer.mixer";
+        const string ClipsFolder = "Assets/_Project/Feedback/Audio/Clips";
         public const float Length = 62f;
 
         static readonly HashSet<string> Keep = new HashSet<string>
@@ -37,6 +41,8 @@ namespace KnownIssues.UI.EditorTools
         };
 
         static Material floor, wall, trim, accent, sentryBody, sentryEye, safeZone, exitGlow;
+        static AudioMixerGroup worldGroup;
+        static AudioClip footstepLoop, exitBeacon;
 
         public static void Build()
         {
@@ -104,6 +110,19 @@ namespace KnownIssues.UI.EditorTools
                     Vector3 p = exit.localPosition;
                     exit.localPosition = new Vector3(p.x, p.y, Length - 1f);
                 }
+            }
+
+            // P4's FeedbackSystems: sparks, mixer snapshot and the real-pause chime.
+            var feedback = AssetDatabase.LoadAssetAtPath<GameObject>(FeedbackSystemsPath);
+            bool hasFeedback = false;
+            foreach (GameObject top in scene.GetRootGameObjects())
+            {
+                hasFeedback |= PrefabUtility.GetCorrespondingObjectFromSource(top) == feedback;
+            }
+
+            if (feedback != null && !hasFeedback)
+            {
+                PrefabUtility.InstantiatePrefab(feedback, scene);
             }
 
             EditorSceneManager.MarkSceneDirty(scene);
@@ -252,7 +271,9 @@ namespace KnownIssues.UI.EditorTools
 
             Transform hum = Child(beats, "ExitHum");
             hum.localPosition = new Vector3(0f, 1.5f, Length - 0.5f);
-            hum.gameObject.AddComponent<AudioSource>();
+            AudioSource humSource = hum.gameObject.AddComponent<AudioSource>();
+            humSource.clip = exitBeacon; // P4's beacon; HumSource falls back to a generated hum when missing
+            humSource.outputAudioMixerGroup = worldGroup;
             hum.gameObject.AddComponent<HumSource>();
             Trigger<ToastTrigger>(beats, "Toast_Exit", new Vector3(0f, 1.5f, Length - 1.2f), new Vector3(8f, 3f, 0.6f))
                 .Configure("Stability Patch installed successfully.", true);
@@ -289,9 +310,10 @@ namespace KnownIssues.UI.EditorTools
                 points[i].localPosition = route[i];
             }
 
-            root.gameObject.AddComponent<AudioSource>();
+            root.gameObject.AddComponent<AudioSource>().outputAudioMixerGroup = worldGroup;
             CorridorSentry sentry = root.gameObject.AddComponent<CorridorSentry>();
             sentry.Configure(points, speed, loop, awake, damage, eye);
+            sentry.ConfigureFootsteps(footstepLoop, true);
             return sentry;
         }
 
@@ -315,6 +337,13 @@ namespace KnownIssues.UI.EditorTools
             Slider(settings.GetArrayElementAtIndex(0), "Brightness", lights, 0.4f);
             Slider(settings.GetArrayElementAtIndex(1), "Jump Height", jump, 0.25f);
             Slider(settings.GetArrayElementAtIndex(2), "Field of View", fov, 0.33f);
+            // P1's room toast hook: raised through GameEvents.ToastRequested on the first setting change.
+            SerializedProperty toast = so.FindProperty("firstSettingToast");
+            if (toast != null)
+            {
+                toast.stringValue = "Stability improved. Everything is working as intended.";
+            }
+
             so.ApplyModifiedPropertiesWithoutUndo();
         }
 
@@ -343,6 +372,13 @@ namespace KnownIssues.UI.EditorTools
             sentryEye = EnsureMaterial("M_SentryEye", new Color(1f, 0.2f, 0.15f), new Color(3f, 0.3f, 0.2f));
             safeZone = EnsureMaterial("M_SafeZone", new Color(0.3f, 0.8f, 0.4f), new Color(0.3f, 1.2f, 0.45f));
             exitGlow = EnsureMaterial("M_ExitGlow", new Color(0.4f, 0.9f, 1f), new Color(0.6f, 1.8f, 2.2f));
+
+            // P4's audio. Any of these may be missing; the runtime then uses generated sounds.
+            var mixer = AssetDatabase.LoadAssetAtPath<AudioMixer>(MixerPath);
+            AudioMixerGroup[] world = mixer != null ? mixer.FindMatchingGroups("World") : new AudioMixerGroup[0];
+            worldGroup = world.Length > 0 ? world[0] : null;
+            footstepLoop = AssetDatabase.LoadAssetAtPath<AudioClip>($"{ClipsFolder}/Loop_Bot_Footsteps.wav");
+            exitBeacon = AssetDatabase.LoadAssetAtPath<AudioClip>($"{ClipsFolder}/Loop_Exit_Beacon.wav");
         }
 
         static Material EnsureMaterial(string name, Color baseColor, Color emission)

@@ -21,7 +21,10 @@ namespace KnownIssues.UI.Room4
         [SerializeField, Min(0f)] float damage = 30f;
         [SerializeField, Min(0.1f)] float hitRadius = 0.95f;
         [SerializeField, Min(0.1f)] float stepLength = 0.85f;
+        [Tooltip("Empty uses a generated step sound, played once per step.")]
         [SerializeField] AudioClip footstepClip;
+        [Tooltip("The clip is a walking loop (like P4's Loop_Bot_Footsteps): play it while walking, pitch follows speed.")]
+        [SerializeField] bool footstepClipLoops;
         [SerializeField] Light eye;
 
         Vector3[] points = new Vector3[0];
@@ -46,6 +49,14 @@ namespace KnownIssues.UI.Room4
             eye = eyeLight;
         }
 
+        public void ConfigureFootsteps(AudioClip clip, bool loops)
+        {
+            footstepClip = clip;
+            footstepClipLoops = clip != null && loops;
+        }
+
+        bool LoopMode => footstepClipLoops && footstepClip != null;
+
         /// <summary>Starts walking the route. Hook this to a trigger's event.</summary>
         public void WakeUp()
         {
@@ -60,7 +71,7 @@ namespace KnownIssues.UI.Room4
         {
             steps = GetComponent<AudioSource>();
             steps.playOnAwake = false;
-            steps.loop = false;
+            steps.loop = LoopMode;
             steps.spatialBlend = 1f;
             steps.rolloffMode = AudioRolloffMode.Linear;
             steps.minDistance = 1.5f;
@@ -141,9 +152,10 @@ namespace KnownIssues.UI.Room4
             {
                 AdvanceTarget();
             }
-
-            PlayFootsteps();
         }
+
+        // After Update, so every early return there still stops the footsteps.
+        void LateUpdate() => PlayFootsteps();
 
         void AdvanceTarget()
         {
@@ -168,6 +180,21 @@ namespace KnownIssues.UI.Room4
 
         void PlayFootsteps()
         {
+            if (LoopMode)
+            {
+                steps.pitch = Mathf.Clamp(0.6f + speed * 0.12f, 0.6f, 1.6f);
+                if (walking && !steps.isPlaying)
+                {
+                    steps.Play();
+                }
+                else if (!walking && steps.isPlaying)
+                {
+                    steps.Pause();
+                }
+
+                return;
+            }
+
             if (!walking)
             {
                 return;
