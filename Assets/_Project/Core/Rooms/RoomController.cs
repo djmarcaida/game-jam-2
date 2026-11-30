@@ -23,7 +23,17 @@ namespace KnownIssues.Core
         [SerializeField] Transform respawnPoint;
         [SerializeField] List<SettingBinding> settings = new List<SettingBinding>();
 
+        [Tooltip("Shows the Reset to Default button in the Settings menu (Room 5).")]
+        [SerializeField] bool showResetToDefault;
+
+        [Tooltip("Optional knob driven to 1 with feedback when Reset to Default is confirmed (e.g. Room 5 exit door).")]
+        [SerializeField] SettingKnob resetTriggerKnob;
+
+        [Tooltip("Optional toast shown once on the first setting change in this room.")]
+        [SerializeField] string firstSettingToast = "";
+
         float[] rawValues = Array.Empty<float>();
+        bool firstSettingToastShown;
 
         public string Version => version;
         public string RoomName => roomName;
@@ -32,6 +42,9 @@ namespace KnownIssues.Core
         public ConventionBreak ConventionBreaks => conventionBreaks;
         public Transform RespawnPoint => respawnPoint != null ? respawnPoint : transform;
         public int SettingCount => settings.Count;
+        public bool ShowResetToDefault => showResetToDefault;
+        public SettingKnob ResetTriggerKnob => resetTriggerKnob;
+        public float RoomLength => TryGetComponent(out BoxCollider bounds) ? bounds.size.z : 18f;
 
         /// <summary>True when this room breaks the given convention.</summary>
         public bool Breaks(ConventionBreak convention) =>
@@ -48,14 +61,25 @@ namespace KnownIssues.Core
             CheckIndex(index);
             settings[index].Apply(raw, true);
             rawValues[index] = raw;
+
+            if (!firstSettingToastShown && !string.IsNullOrWhiteSpace(firstSettingToast))
+            {
+                firstSettingToastShown = true;
+                GameEvents.RaiseToastRequested(firstSettingToast);
+            }
         }
 
-        /// <summary>Puts every setting back to its default, with feedback.</summary>
+        /// <summary>Puts every setting back to its default, with feedback, and fires any reset trigger knob.</summary>
         public void ResetToDefaults()
         {
             for (int i = 0; i < settings.Count; i++)
             {
                 ChangeSetting(i, settings[i].DefaultRaw);
+            }
+
+            if (resetTriggerKnob != null)
+            {
+                resetTriggerKnob.Set(1f);
             }
         }
 
@@ -68,6 +92,7 @@ namespace KnownIssues.Core
             }
 
             Current = this;
+            PlayerMotor.Active?.ResetKnobsToDefaults();
             ApplyCurrentValues(true);
             GameEvents.RaiseRoomEntered(this);
         }
@@ -151,6 +176,14 @@ namespace KnownIssues.Core
             respawnPoint = respawn;
             settings = new List<SettingBinding>(newSettings ?? throw new ArgumentNullException(nameof(newSettings)));
         }
+
+        internal void ConfigureReset(bool showReset, SettingKnob triggerKnob)
+        {
+            showResetToDefault = showReset;
+            resetTriggerKnob = triggerKnob;
+        }
+
+        internal void ConfigureToast(string message) => firstSettingToast = message ?? "";
 
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
         static void ResetForPlayMode() => Current = null;
