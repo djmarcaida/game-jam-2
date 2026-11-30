@@ -49,6 +49,9 @@ namespace KnownIssues.Bots.Tests
         public IEnumerator Set_GivesEveryBotTheMappedSpeed_AndRaisesSettingApplied(
             [ValueSource(nameof(KnobValues))] float value)
         {
+            // Start from a speed no knob value maps to, so the 0.5 case cannot pass on the 4 m/s default.
+            botA.SetBaseSpeed(0.25f);
+            botB.SetBaseSpeed(0.25f);
             knob.Set(value);
             yield return null;
             yield return null;
@@ -67,6 +70,9 @@ namespace KnownIssues.Bots.Tests
         public IEnumerator SetQuietly_GivesEveryBotTheMappedSpeed_WithoutRaisingSettingApplied(
             [ValueSource(nameof(KnobValues))] float value)
         {
+            // Start from a speed no knob value maps to, so the 0.5 case cannot pass on the 4 m/s default.
+            botA.SetBaseSpeed(0.25f);
+            botB.SetBaseSpeed(0.25f);
             knob.SetQuietly(value);
             yield return null;
             yield return null;

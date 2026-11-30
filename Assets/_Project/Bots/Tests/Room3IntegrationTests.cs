@@ -183,7 +183,7 @@ namespace KnownIssues.Bots.Tests
             return Vector3.Distance(a, b);
         }
 
-        static BotController[] AllBots() => Object.FindObjectsByType<BotController>(FindObjectsSortMode.None);
+        static BotController[] AllBots() => Object.FindObjectsByType<BotController>();
 
         static IEnumerator LoadSandbox()
         {
