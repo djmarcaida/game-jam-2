@@ -40,6 +40,7 @@ namespace KnownIssues.Core
 
         readonly List<GameObject> rows = new List<GameObject>();
         readonly List<RowFocusEntry> rowFocusEntries = new List<RowFocusEntry>();
+        readonly List<TMP_Dropdown> activeDropdowns = new List<TMP_Dropdown>();
 
         RectTransform panel;
         CanvasGroup panelCanvasGroup;
@@ -94,6 +95,7 @@ namespace KnownIssues.Core
             }
 
             IsOpen = false;
+            HideExpandedDropdowns();
             HideConfirmDialogImmediate();
             panelCanvasGroup.interactable = false;
             panelCanvasGroup.blocksRaycasts = false;
@@ -211,6 +213,11 @@ namespace KnownIssues.Core
                 return;
             }
 
+            if (IsOpen && HideExpandedDropdowns())
+            {
+                return;
+            }
+
             if (IsOpen)
             {
                 Close();
@@ -227,6 +234,7 @@ namespace KnownIssues.Core
         {
             if (IsOpen)
             {
+                HideExpandedDropdowns();
                 HideConfirmDialogImmediate();
                 Rebuild(room);
             }
@@ -249,6 +257,7 @@ namespace KnownIssues.Core
 
             rows.Clear();
             rowFocusEntries.Clear();
+            activeDropdowns.Clear();
 
             titleText.text = room == null ? "Settings" : $"Settings  —  {room.Version} ({room.RoomName})";
             Color headerBase = room != null ? room.AccentColor : DefaultTitleBarColor;
@@ -328,8 +337,12 @@ namespace KnownIssues.Core
                     control = CreateRetroToggle(row, raw, room.Breaks(ConventionBreak.InvertedToggles), onChange);
                     break;
                 case SettingControl.Dropdown:
-                    control = CreateRetroDropdown(row, binding.Options, raw, onChange);
+                {
+                    TMP_Dropdown dropdown = CreateRetroDropdown(row, binding.Options, raw, onChange);
+                    activeDropdowns.Add(dropdown);
+                    control = dropdown;
                     break;
+                }
                 default:
                     throw new InvalidOperationException($"Unknown control {binding.Control}.");
             }
@@ -536,6 +549,22 @@ namespace KnownIssues.Core
             {
                 confirmDialogBackdrop.gameObject.SetActive(false);
             }
+        }
+
+        bool HideExpandedDropdowns()
+        {
+            bool hidAny = false;
+            for (int i = 0; i < activeDropdowns.Count; i++)
+            {
+                TMP_Dropdown dropdown = activeDropdowns[i];
+                if (dropdown != null && dropdown.IsExpanded)
+                {
+                    dropdown.Hide();
+                    hidAny = true;
+                }
+            }
+
+            return hidAny;
         }
 
         void WireDialogNavigation(RoomController room)
@@ -759,6 +788,55 @@ namespace KnownIssues.Core
             {
                 dropdown.itemText.color = TextColor;
                 dropdown.itemText.fontSize = 18f;
+            }
+
+            // Style dropdown arrow as a bevelled retro button with a "v" glyph instead of a blank square.
+            Transform arrow = go.transform.Find("Arrow");
+            if (arrow is RectTransform arrowRect)
+            {
+                arrowRect.anchorMin = new Vector2(1f, 0f);
+                arrowRect.anchorMax = new Vector2(1f, 1f);
+                arrowRect.pivot = new Vector2(1f, 0.5f);
+                arrowRect.offsetMin = new Vector2(-30f, 3f);
+                arrowRect.offsetMax = new Vector2(-3f, -3f);
+                if (arrow.TryGetComponent(out Image arrowImg))
+                {
+                    arrowImg.color = WindowBgColor;
+                }
+
+                AddRetroBevel(arrowRect, 1.5f);
+                TMP_Text chevron = CreateText("Chevron", arrowRect, 15f, FontStyles.Bold, TextColor);
+                chevron.text = "v";
+                chevron.alignment = TextAlignmentOptions.Center;
+                RectTransform chevronRect = (RectTransform)chevron.transform;
+                chevronRect.anchorMin = Vector2.zero;
+                chevronRect.anchorMax = Vector2.one;
+                chevronRect.sizeDelta = Vector2.zero;
+            }
+
+            // Size template rows generously for 18pt font so multi-option lists (e.g. Room 3 Difficulty/Language) never clip.
+            if (dropdown.template != null)
+            {
+                dropdown.template.sizeDelta = new Vector2(dropdown.template.sizeDelta.x, 160f);
+                if (dropdown.template.TryGetComponent(out Image templateImg))
+                {
+                    templateImg.color = WindowBgColor;
+                }
+
+                AddThinBorder(dropdown.template, BevelDarkColor);
+
+                if (dropdown.template.Find("Viewport/Content") is RectTransform contentRect)
+                {
+                    contentRect.sizeDelta = new Vector2(contentRect.sizeDelta.x, 34f);
+                }
+
+                if (dropdown.template.Find("Viewport/Content/Item") is RectTransform itemRect)
+                {
+                    itemRect.sizeDelta = new Vector2(itemRect.sizeDelta.x, 34f);
+                }
+
+                Tint(dropdown.template, "Viewport/Content/Item/Item Background", RowNormalColor);
+                Tint(dropdown.template, "Viewport/Content/Item/Item Checkmark", FillColor);
             }
 
             dropdown.ClearOptions();
