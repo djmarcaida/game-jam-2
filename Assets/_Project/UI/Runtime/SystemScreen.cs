@@ -188,8 +188,8 @@ namespace KnownIssues.UI
             Retro.Bevel(well.rectTransform, 2f, inset: true);
             well.gameObject.AddComponent<RectMask2D>();
             TextMeshProUGUI creditsText = Retro.Label("Credits", well.rectTransform,
-                "WORKING AS INTENDED\nGame Jam 2: Adversarial Interfaces\n\nCore and integration\nP1\n\nBots and navigation\nP2\n\n" +
-                "Interface, screens and patch notes\nP3\n\nAudio, particles and deck\nP4\n\nKnown issues\nNone\n\nThank you for your patience.",
+                "WORKING AS INTENDED\nGame Jam 2: Adversarial Interfaces\n\nCore and integration\nDuncan Joseph Marcaida\n\nBots and navigation\nElkan Ainer La Madrid\n\n" +
+                "Interface, screens and patch notes\nAndrea Neli Bayos\n\nAudio, particles and deck\nAaron James Gonzales\n\nKnown issues\nNone\n\nThank you for your patience.",
                 22f, Retro.Text, FontStyles.Normal, TextAlignmentOptions.Top);
             credits = creditsText.rectTransform;
             // Starts just below the well and rolls upward through it.

@@ -1,6 +1,7 @@
 using System.Collections;
 using KnownIssues.Core;
 using UnityEngine;
+using UnityEngine.Audio;
 
 namespace KnownIssues.UI.Room4
 {
@@ -18,18 +19,28 @@ namespace KnownIssues.UI.Room4
         [SerializeField, Min(0.05f)] float swingSeconds = 0.25f;
         [SerializeField, Min(0.5f)] float closeAfter = 3f;
         [SerializeField] AudioClip clunkClip;
+        [SerializeField] AudioMixerGroup mixerGroup;
 
         Quaternion closedRotation;
         AudioSource source;
         Coroutine running;
 
-        public void Configure(Transform hingeTransform) => hinge = hingeTransform;
+        public void Configure(Transform hingeTransform, AudioMixerGroup group = null, AudioClip clip = null)
+        {
+            hinge = hingeTransform;
+            mixerGroup = group;
+            if (clip != null)
+            {
+                clunkClip = clip;
+            }
+        }
 
         void Awake()
         {
             GetComponent<Collider>().isTrigger = true;
             closedRotation = hinge != null ? hinge.localRotation : Quaternion.identity;
             source = gameObject.AddComponent<AudioSource>();
+            source.outputAudioMixerGroup = mixerGroup;
             source.playOnAwake = false;
             source.spatialBlend = 1f;
             source.maxDistance = 25f;

@@ -38,12 +38,32 @@ namespace KnownIssues.UI
         {
             GameEvents.FakeScreenRequested += ShowFake;
             GameEvents.LevelCompleted += ShowRealEnd;
+            GameEvents.PlayerRespawned += OnPlayerRespawned;
+            GameEvents.RoomEntered += OnRoomEntered;
         }
 
         void OnDisable()
         {
             GameEvents.FakeScreenRequested -= ShowFake;
             GameEvents.LevelCompleted -= ShowRealEnd;
+            GameEvents.PlayerRespawned -= OnPlayerRespawned;
+            GameEvents.RoomEntered -= OnRoomEntered;
+        }
+
+        void OnPlayerRespawned()
+        {
+            if (current != null && !current.IsReal)
+            {
+                CloseFake();
+            }
+        }
+
+        void OnRoomEntered(RoomController _)
+        {
+            if (current != null && !current.IsReal)
+            {
+                CloseFake();
+            }
         }
 
         /// <summary>Shows a fake screen. The world keeps running underneath.</summary>

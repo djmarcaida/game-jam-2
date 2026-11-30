@@ -3,25 +3,16 @@ using UnityEngine;
 namespace KnownIssues.UI
 {
     /// <summary>
-    /// Stand-in sounds generated in code, so the honest audio tells work before P4's sound packs arrive.
-    /// Every component that uses one also has a clip slot; an assigned clip always wins.
+    /// Stand-in sounds generated in code, so the honest audio tells work even when optional clip slots are empty.
+    /// Assigned clips from P4 always take precedence.
     /// </summary>
     public static class ProceduralClips
     {
         const int SampleRate = 44100;
 
-        static AudioClip chime;
         static AudioClip footstep;
         static AudioClip hum;
         static AudioClip clunk;
-
-        /// <summary>Two rising bell tones: the sound of a real system screen.</summary>
-        public static AudioClip Chime => chime != null ? chime : chime = Build("Chime", 0.9f, (t, _) =>
-        {
-            float a = Bell(t, 880f, 0f) * 0.5f;
-            float b = Bell(t, 1318.5f, 0.12f) * 0.5f;
-            return a + b;
-        });
 
         /// <summary>A short mechanical thump for bot footsteps.</summary>
         public static AudioClip Footstep => footstep != null ? footstep : footstep = Build("Footstep", 0.16f, (t, rng) =>
@@ -51,18 +42,6 @@ namespace KnownIssues.UI
             return (body * 0.5f + noise * 0.5f) * env;
         });
 
-        static float Bell(float t, float freq, float delay)
-        {
-            float local = t - delay;
-            if (local < 0f)
-            {
-                return 0f;
-            }
-
-            float env = Mathf.Exp(-local * 5f) * Mathf.Clamp01(local * 200f);
-            return (Mathf.Sin(2f * Mathf.PI * freq * local) + 0.3f * Mathf.Sin(2f * Mathf.PI * freq * 2.01f * local)) * env;
-        }
-
         static AudioClip Build(string name, float seconds, System.Func<float, System.Random, float> sample)
         {
             int count = Mathf.CeilToInt(seconds * SampleRate);
@@ -81,7 +60,6 @@ namespace KnownIssues.UI
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
         static void ResetForPlayMode()
         {
-            chime = null;
             footstep = null;
             hum = null;
             clunk = null;

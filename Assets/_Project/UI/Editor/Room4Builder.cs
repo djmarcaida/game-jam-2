@@ -42,7 +42,7 @@ namespace KnownIssues.UI.EditorTools
 
         static Material floor, wall, trim, accent, sentryBody, sentryEye, safeZone, exitGlow;
         static AudioMixerGroup worldGroup;
-        static AudioClip footstepLoop, exitBeacon;
+        static AudioClip footstepLoop, exitBeacon, trapDoorClunk;
 
         public static void Build()
         {
@@ -255,7 +255,8 @@ namespace KnownIssues.UI.EditorTools
             Transform hinge = Child(beats, "TrapHinge");
             hinge.localPosition = new Vector3(0f, 0f, 25f);
             Block(hinge, "TrapPanel", new Vector3(0f, -0.1f, 2.5f), new Vector3(4f, 0.2f, 5f), floor, isStatic: false);
-            Trigger<TrapDoor>(beats, "Trigger_TrapDoor", new Vector3(0f, 1f, 27.6f), new Vector3(4f, 2f, 4.6f)).Configure(hinge);
+            Trigger<TrapDoor>(beats, "Trigger_TrapDoor", new Vector3(0f, 1f, 27.6f), new Vector3(4f, 2f, 4.6f))
+                .Configure(hinge, worldGroup, trapDoorClunk);
             Trigger<FakeScreenTrigger>(beats, "Trigger_FakeGameOver", new Vector3(0f, -1.2f, 27.5f), new Vector3(4f, 0.8f, 5f))
                 .Configure(FakeScreenType.GameOver, true, true);
             Trigger<ToastTrigger>(beats, "Toast_Landed", new Vector3(0f, -3f, 33f), new Vector3(4f, 3f, 0.6f))
@@ -379,6 +380,7 @@ namespace KnownIssues.UI.EditorTools
             worldGroup = world.Length > 0 ? world[0] : null;
             footstepLoop = AssetDatabase.LoadAssetAtPath<AudioClip>($"{ClipsFolder}/Loop_Bot_Footsteps.wav");
             exitBeacon = AssetDatabase.LoadAssetAtPath<AudioClip>($"{ClipsFolder}/Loop_Exit_Beacon.wav");
+            trapDoorClunk = AssetDatabase.LoadAssetAtPath<AudioClip>($"{ClipsFolder}/SFX_Door_Close.wav");
         }
 
         static Material EnsureMaterial(string name, Color baseColor, Color emission)
