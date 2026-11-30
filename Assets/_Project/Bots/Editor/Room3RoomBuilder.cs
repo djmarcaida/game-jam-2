@@ -7,6 +7,7 @@ using UnityEditor;
 using UnityEditor.Animations;
 using UnityEngine;
 using UnityEngine.AI;
+using UnityEngine.Audio;
 using UnityEngine.Rendering;
 using Object = UnityEngine.Object;
 using L = KnownIssues.Bots.EditorTools.Room3Layout;
@@ -431,8 +432,18 @@ namespace KnownIssues.Bots.EditorTools
             audio.spatialBlend = 1f;
             audio.minDistance = 2f;
             audio.maxDistance = 25f;
+            var mixer = AssetDatabase.LoadAssetAtPath<AudioMixer>("Assets/_Project/Feedback/Audio/MainAudioMixer.mixer");
+            AudioMixerGroup[] world = mixer != null ? mixer.FindMatchingGroups("World") : new AudioMixerGroup[0];
+            audio.outputAudioMixerGroup = world.Length > 0 ? world[0] : null;
 
             door.Configure(new[] { plate }, clearance, audio);
+
+            var doorSo = new SerializedObject(door);
+            doorSo.FindProperty("openClip").objectReferenceValue =
+                AssetDatabase.LoadAssetAtPath<AudioClip>("Assets/_Project/Feedback/Audio/Clips/SFX_Door_Open.wav");
+            doorSo.FindProperty("closeClip").objectReferenceValue =
+                AssetDatabase.LoadAssetAtPath<AudioClip>("Assets/_Project/Feedback/Audio/Clips/SFX_Door_Close.wav");
+            doorSo.ApplyModifiedPropertiesWithoutUndo();
         }
 
         static void BuildPanel(Transform door, string panelName, Vector3 closedPose, MaterialLibrary m)
@@ -490,6 +501,12 @@ namespace KnownIssues.Bots.EditorTools
             SerializedProperty respawnProperty = serialized.FindProperty("respawnPoint")
                 ?? throw new InvalidOperationException("RoomController has no serialized 'respawnPoint'.");
             respawnProperty.objectReferenceValue = respawn;
+            SerializedProperty toastProperty = serialized.FindProperty("firstSettingToast");
+            if (toastProperty != null)
+            {
+                toastProperty.stringValue = "Everything is working as intended.";
+            }
+
             serialized.ApplyModifiedPropertiesWithoutUndo();
         }
 

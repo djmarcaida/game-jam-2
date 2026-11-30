@@ -60,6 +60,11 @@ namespace KnownIssues.EditorTools
             AnimationClip closeClip = EnsureScaleAlphaClip(CloseClipPath, 0.10f, 1f, 0.92f, 1f, 0f);
 
             AnimatorController controller = AssetDatabase.LoadAssetAtPath<AnimatorController>(ControllerPath);
+            if (controller != null && HasExpectedAnimatorStates(controller, openClip, closeClip))
+            {
+                return controller;
+            }
+
             if (controller == null)
             {
                 controller = AnimatorController.CreateAnimatorControllerAtPath(ControllerPath);
@@ -97,6 +102,38 @@ namespace KnownIssues.EditorTools
 
             EditorUtility.SetDirty(controller);
             return controller;
+        }
+
+        static bool HasExpectedAnimatorStates(AnimatorController controller, AnimationClip openClip, AnimationClip closeClip)
+        {
+            if (controller.layers.Length == 0 || controller.parameters.Length != 1 || controller.parameters[0].name != "IsOpen")
+            {
+                return false;
+            }
+
+            AnimatorState open = null;
+            AnimatorState closing = null;
+            bool hasClosed = false;
+            foreach (ChildAnimatorState child in controller.layers[0].stateMachine.states)
+            {
+                if (child.state.name == "Closed") hasClosed = true;
+                else if (child.state.name == "Open") open = child.state;
+                else if (child.state.name == "Closing") closing = child.state;
+            }
+
+            if (!hasClosed || open == null || closing == null)
+            {
+                return false;
+            }
+
+            if (open.motion != openClip || closing.motion != closeClip)
+            {
+                open.motion = openClip;
+                closing.motion = closeClip;
+                EditorUtility.SetDirty(controller);
+            }
+
+            return true;
         }
 
         static AnimationClip EnsureScaleAlphaClip(string path, float duration, float startScale, float endScale,

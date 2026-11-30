@@ -4,6 +4,7 @@ using UnityEditor;
 using UnityEditor.Animations;
 using UnityEngine;
 using UnityEngine.AI;
+using UnityEngine.Audio;
 using UnityEngine.Rendering;
 using Object = UnityEngine.Object;
 
@@ -94,11 +95,22 @@ namespace KnownIssues.Bots.EditorTools
 
             // --- P4 hooks --------------------------------------------------------------------------
             Transform trail = BuildUtil.Child(root.transform, "TrailAnchor", new Vector3(0f, 0.6f, -0.4f));
+            var trailPrefab = AssetDatabase.LoadAssetAtPath<GameObject>("Assets/_Project/Feedback/Prefabs/FX_BotTrail.prefab");
+            if (trailPrefab != null)
+            {
+                var trailFx = (GameObject)PrefabUtility.InstantiatePrefab(trailPrefab, trail);
+                trailFx.transform.localPosition = Vector3.zero;
+                trailFx.transform.localRotation = Quaternion.identity;
+            }
+
             Transform footstepsTransform = BuildUtil.Child(root.transform, "Footsteps", new Vector3(0f, 0.1f, 0f));
             AudioSource footsteps = footstepsTransform.gameObject.AddComponent<AudioSource>();
             footsteps.playOnAwake = false;
             footsteps.loop = true;
-            footsteps.clip = null;
+            footsteps.clip = AssetDatabase.LoadAssetAtPath<AudioClip>("Assets/_Project/Feedback/Audio/Clips/Loop_Bot_Footsteps.wav");
+            var mixer = AssetDatabase.LoadAssetAtPath<AudioMixer>("Assets/_Project/Feedback/Audio/MainAudioMixer.mixer");
+            AudioMixerGroup[] world = mixer != null ? mixer.FindMatchingGroups("World") : new AudioMixerGroup[0];
+            footsteps.outputAudioMixerGroup = world.Length > 0 ? world[0] : null;
             footsteps.spatialBlend = 1f;
             footsteps.rolloffMode = AudioRolloffMode.Linear;
             footsteps.minDistance = 1.5f;

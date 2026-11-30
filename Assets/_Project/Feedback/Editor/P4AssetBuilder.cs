@@ -628,9 +628,10 @@ namespace KnownIssues.Feedback.EditorTools
                 Block(geo, "EntryWall_Right", new Vector3(DoorWidth / 2f + sideW / 2f, RoomHeight / 2f, 0f), new Vector3(sideW, RoomHeight, WallThickness), wallMat, true);
                 Block(geo, "EntryWall_Lintel", new Vector3(0f, (DoorHeight + RoomHeight) / 2f, 0f), new Vector3(DoorWidth, RoomHeight - DoorHeight, WallThickness), trimMat, true);
 
-                // Entry floor z=0..5.2, pit z=5.2..8.6, mid floor z=8.6..13.4, high platform z=13.4..15.6 (2.85m high), exit floor z=15.6..18
+                // Entry floor z=0..5.2, pit z=5.2..8.6, mid floor z=8.6..13.4 with a 1.5m JumpStep ("Brightness"), high platform z=13.4..15.6 (2.85m high, "Master Volume" vent), exit floor z=15.6..18
                 Block(geo, "Floor_Entry", new Vector3(0f, -0.1f, 2.6f), new Vector3(RoomWidth, 0.2f, 5.2f), floorMat, true);
                 Block(geo, "Floor_Mid", new Vector3(0f, -0.1f, 11.0f), new Vector3(RoomWidth, 0.2f, 4.8f), floorMat, true);
+                Block(geo, "JumpStep", new Vector3(0f, 0.75f, 10.1f), new Vector3(RoomWidth, 1.50f, 0.9f), trimMat, true);
                 Block(geo, "HighPlatform", new Vector3(0f, 1.425f, 14.5f), new Vector3(RoomWidth, 2.85f, 2.2f), trimMat, true);
                 Block(geo, "Floor_Exit", new Vector3(0f, -0.1f, 16.8f), new Vector3(RoomWidth, 0.2f, 2.4f), floorMat, true);
 
@@ -830,6 +831,11 @@ namespace KnownIssues.Feedback.EditorTools
             so.FindProperty("accentColor").colorValue = accent;
             so.FindProperty("conventionBreaks").intValue = (int)breaks;
             so.FindProperty("respawnPoint").objectReferenceValue = respawn;
+            SerializedProperty toastProp = so.FindProperty("firstSettingToast");
+            if (toastProp != null)
+            {
+                toastProp.stringValue = "Everything is working as intended.";
+            }
 
             SerializedProperty noteProp = so.FindProperty("patchNote");
             noteProp.FindPropertyRelative("version").stringValue = note.Version;
