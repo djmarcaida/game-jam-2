@@ -25,6 +25,7 @@ namespace KnownIssues.Core
         float verticalVelocity;
         float pitch;
         bool menuOpen;
+        bool realPaused;
 
         public Camera Camera => playerCamera;
         public bool IsGrounded => controller.isGrounded;
@@ -90,13 +91,16 @@ namespace KnownIssues.Core
 
         void OnEnable()
         {
+            realPaused = PauseService.IsPaused;
             GameEvents.SettingsMenuToggled += OnSettingsMenuToggled;
-            SetCursorLocked(true);
+            GameEvents.RealPauseChanged += OnRealPauseChanged;
+            RefreshCursorLock();
         }
 
         void OnDisable()
         {
             GameEvents.SettingsMenuToggled -= OnSettingsMenuToggled;
+            GameEvents.RealPauseChanged -= OnRealPauseChanged;
         }
 
         void OnDestroy()
@@ -158,7 +162,18 @@ namespace KnownIssues.Core
         void OnSettingsMenuToggled(bool open)
         {
             menuOpen = open;
-            SetCursorLocked(!open);
+            RefreshCursorLock();
+        }
+
+        void OnRealPauseChanged(bool paused)
+        {
+            realPaused = paused;
+            RefreshCursorLock();
+        }
+
+        void RefreshCursorLock()
+        {
+            SetCursorLocked(!menuOpen && !realPaused);
         }
 
         static void SetCursorLocked(bool locked)
