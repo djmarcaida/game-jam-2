@@ -2,8 +2,9 @@
 /[Ll]ibrary/
 /[Tt]emp/
 /[Oo]bj/
-/[Bb]uild/
 /[Bb]uilds/
+/[Bb]uild/*_BackUpThisFolder_ButDontShipItWithYourGame/
+/[Bb]uild/*_BurstDebugInformation_DoNotShip/
 /[Ll]ogs/
 /[Uu]ser[Ss]ettings/
 /[Mm]emoryCaptures/
